@@ -4,7 +4,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern
 
 @Field static ConcurrentHashMap<String, String> CHILD_STATIC_CACHE = new ConcurrentHashMap<String, String>()
-@Field static final String CHILD_STATIC_VERSION = "s35"
+@Field static final String CHILD_STATIC_VERSION = "s41"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -25,7 +25,8 @@ definition(
     iconUrl: "",
     iconX2Url: "",
     installOnOpen: true,
-    oauth: true
+    oauth: true,
+    version: "1.3.1"
 )
 
 preferences {
@@ -65,6 +66,14 @@ String getCachedChildStaticString(String cacheKey, Closure<String> generator) {
     CHILD_STATIC_CACHE.keySet().removeIf { String k -> k != null && k.startsWith(prefix) && k != versionedKey }
     CHILD_STATIC_CACHE.put(versionedKey, compacted)
     return compacted
+}
+
+Map resolveParentSharedJsBlocks() {
+    try {
+        return parent?.getChildSharedJsBlocks() ?: [:]
+    } catch (groovy.lang.MissingMethodException ignored) {
+        return parent?.getSubAppBootstrapData(null, null) ?: [:]
+    }
 }
 
 void prewarmChildStaticCaches() {
@@ -182,11 +191,25 @@ void updated() {
 
 void uninstalled() {
     debugLog("uninstalled() called.")
-    unschedule()
-    unsubscribe()
+    try { unschedule() } catch (Exception e) { debugLog("Uninstall unschedule note: ${e.message ?: e.class.simpleName}") }
+    try { unsubscribe() } catch (Exception e) { debugLog("Uninstall unsubscribe note: ${e.message ?: e.class.simpleName}") }
+    try { removeAllInUseGlobalVar() } catch (Exception e) { debugLog("Uninstall globalVar note: ${e.message ?: e.class.simpleName}") }
     try {
-        parent?.removeCachedChildViewEntry(app.id as Long)
-    } catch (Exception ignored) {}
+        if (parent == null || parent.isParentUninstalling() || (parent.getChildApps()?.size() ?: 0) <= 1) {
+            CHILD_STATIC_CACHE.clear()
+        }
+    } catch (Exception e) {
+        CHILD_STATIC_CACHE.clear()
+        debugLog("Cleared CHILD_STATIC_CACHE during uninstall fallback: ${e.message ?: e.class.simpleName}")
+    }
+    try {
+        if (app?.id != null && parent != null && !parent.isParentUninstalling()) {
+            parent.removeCachedChildViewEntry(app.id as Long)
+        }
+    } catch (Exception e) {
+        debugLog("Uninstall parent cache notify note: ${e.message ?: e.class.simpleName}")
+    }
+    try { state.clear() } catch (Exception e) { debugLog("Uninstall state note: ${e.message ?: e.class.simpleName}") }
 }
 
 void initialize() {
@@ -382,7 +405,7 @@ Map getEffectiveConfig() {
 def handleApiGetMetricFile() {
     if (!isConstantTimeTokenValid(params.access_token as String)) {
         warnLog("Rejected unauthorized request to /api/file.")
-        return render(status: 401, text: "Unauthorized")
+        return render(status: 401, contentType: "text/plain; charset=utf-8", data: "Unauthorized")
     }
     String dateStr = (params.date ?: "").toString().trim()
     TimeZone tz = location.timeZone ?: TimeZone.getDefault()
@@ -398,7 +421,7 @@ def handleApiGetMetricFile() {
 def handleApiGetMetricFilesBatch() {
     if (!isConstantTimeTokenValid(params.access_token as String)) {
         warnLog("Rejected unauthorized request to /api/filesBatch.")
-        return render(status: 401, text: "Unauthorized")
+        return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
     }
     Map payload = parent?.buildMetricFilesBatchPayload(params.from, params.to, params.dates, params.todaySinceEpoch, params.granularity) ?: [success: false, files: [:]]
     Boolean isImm = (payload.immutable == true)
@@ -410,7 +433,7 @@ def handleApiGetMetricFilesBatch() {
 
 def handleApiChildStaticAsset() {
     if (!isConstantTimeTokenValid(params.access_token as String)) {
-        return render(status: 401, text: "Unauthorized")
+        return render(status: 401, contentType: "text/plain; charset=utf-8", data: "Unauthorized")
     }
     String k = (params.k ?: "").toString().trim()
     Map<String, String> immHeaders = ["Cache-Control": "private, max-age=31536000, immutable"]
@@ -427,28 +450,29 @@ def handleApiChildStaticAsset() {
     if (k == "svg_js") {
         return render(contentType: "application/javascript; charset=utf-8", headers: immHeaders, data: getChildSvgBundleJs())
     }
-    return render(status: 404, text: "Not found")
+    return render(status: 404, contentType: "text/plain; charset=utf-8", data: "Not found")
 }
 
 def handleChildApiLive() {
     if (!isConstantTimeTokenValid(params.access_token as String)) {
         warnLog("Rejected unauthorized request to /api/live.")
-        return render(status: 401, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false, error: "Unauthorized"]))
+        return render(status: 401, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false, error: "Unauthorized"]))
     }
     Map payload = parent?.getLiveEndpointPayload(params.since) ?: [success: false]
-    return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson(payload))
+    return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson(payload))
 }
 
 def handleApiUpdateConfig() {
     if (!isConstantTimeTokenValid(params.access_token as String)) {
         warnLog("Rejected unauthorized request to /api/updateConfig (invalid access_token).")
-        return render(status: 401, text: "Unauthorized")
+        return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
     }
-    def reqPayload = request.JSON
+    def reqPayload = null
+    try { reqPayload = request.JSON } catch (Exception ignored) {}
     String providedEditorKey = (params.editor_key ?: (reqPayload instanceof Map ? reqPayload.editor_key : null)) as String
     if (!isEditorKeyValid(providedEditorKey)) {
         warnLog("Rejected forbidden request to /api/updateConfig (invalid or missing editor_key).")
-        return render(status: 403, text: "Forbidden")
+        return render(status: 403, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Forbidden"}')
     }
     try {
         ensureToken()
@@ -468,14 +492,14 @@ def handleApiUpdateConfig() {
         parent.updateCachedChildViewEntry(childId, updatedConfig)
         debugLog("Updated config for '${updatedConfig.label}' (${(updatedConfig.metrics as List)?.size() ?: 0} sensor(s), preset: ${updatedConfig.preset}, granularity: ${updatedConfig.granularity}m, smoothing: ${updatedConfig.smoothing}).")
 
-        return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+        return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
             success: true,
             config : updatedConfig,
             urls   : urls
         ]))
     } catch (Exception e) {
         errorLog("handleApiUpdateConfig error: ${e.message}")
-        return render(status: 400, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false, error: "Failed to update Graph configuration."]))
+        return render(status: 400, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false, error: "Failed to update Graph configuration."]))
     }
 }
 

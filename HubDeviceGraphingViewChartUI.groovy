@@ -9,23 +9,23 @@ library(
 def renderCompactFullscreenEndpoint() {
     if (!isConstantTimeTokenValid(params.access_token as String)) {
         warnLog("Rejected unauthorized request to /fullscreen.")
-        return render(status: 401, text: "401 Unauthorized: Invalid or missing access token.")
+        return render(status: 401, contentType: "text/plain; charset=utf-8", data: "401 Unauthorized: Invalid or missing access token.")
     }
     debugLog("Rendering /fullscreen endpoint.")
     Map cfg = (params.metrics && !params.id) ? null : (getEffectiveConfig() + [id: app.id])
     String html = generateStandaloneHtml(cfg)
-    return render(contentType: "text/html", data: html)
+    return render(contentType: "text/html; charset=utf-8", data: html)
 }
 
 def renderCompactSvgEndpoint() {
     if (!isConstantTimeTokenValid(params.access_token as String)) {
         warnLog("Rejected unauthorized request to /svg.")
-        return render(status: 401, text: "401 Unauthorized: Invalid or missing access token.")
+        return render(status: 401, contentType: "text/plain; charset=utf-8", data: "401 Unauthorized: Invalid or missing access token.")
     }
     debugLog("Rendering /svg endpoint.")
     Map cfg = (params.metrics && !params.id) ? null : (getEffectiveConfig() + [id: app.id])
     String html = generateSvgHtml(cfg)
-    return render(contentType: "text/html", data: html)
+    return render(contentType: "text/html; charset=utf-8", data: html)
 }
 
 String getSharedChartEndpointConfigJs() {
@@ -854,7 +854,7 @@ return { px: targetPx, style: 'height:' + targetPx + 'px; max-height:' + targetP
 }
 if (lower.slice(-3) === 'rem' || lower.slice(-2) === 'em') {
 var emNum = Math.max(1, parseFloat(lower) || 20);
-targetPx = Math.max(100, Math.round(emNum * 16));
+targetPx = Math.max(100, Math.round(emNum * 14));
 return { px: targetPx, style: 'height:' + targetPx + 'px; max-height:' + targetPx + 'px;', raw: hVal };
 }
 targetPx = Math.max(100, Math.min(10000, Math.round(parseFloat(lower) || 320)));
@@ -938,7 +938,7 @@ try { self.chartInstances[k].destroy(); } catch (e) {}
 });
 self.chartInstances = {};
 var html = '';
-var statBadgeCls = 'p-tag p-component surface-ground border-1 surface-border text-color font-normal gap-1';
+var statBadgeCls = 'rc-meta-pill';
 var isPreviewEditor = Boolean(!${isStandalone} && self.metricOrder && self.metricVisibility);
 active.forEach(function(k) {
 var safeKey = escapeHtml(k);
@@ -950,7 +950,7 @@ var binMeta = self.getBinaryMeta ? self.getBinaryMeta(k) : null;
 var lbl1 = binMeta ? (escapeHtml(binMeta[1]) + ':') : 'Max:';
 var lbl2 = binMeta ? 'Events:' : 'Min:';
 var lbl3 = binMeta ? 'Last:' : 'Avg:';
-var dragHandleHtml = isPreviewEditor ? '<span class="chart-card-drag-handle" title="Drag to reorder graph" aria-label="Drag to reorder graph">⠿</span>' : '';
+var dragHandleHtml = isPreviewEditor ? '<span class="chart-card-drag-handle" title="Drag to reorder graph" aria-label="Drag to reorder graph"><i class="fa-regular fa-grip-dots-vertical" aria-hidden="true"></i></span>' : '';
 var headerHtml = '<div class="chart-card-header" id="headerWrap_' + safeKey + '" style="' + (displayTitles ? '' : 'display:none;') + '"><i class="fa-regular ' + iconClass + ' text-600"></i><span id="titleText_' + safeKey + '">' + displayLabel + '</span></div>';
 var resetBtn = self.enableZoomPan ? '<button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap btn-reset-zoom" data-metric="' + safeKey + '"><span class="p-button-icon p-button-icon-left fa-regular fa-rotate-left"></span><span class="p-button-label">Reset Zoom</span></button>' : '';
 html += '<div class="${containerClass}" data-metric="' + safeKey + '" style="margin-bottom:' + (isGrid ? '0' : '1rem') + ';">' + dragHandleHtml + headerHtml + '<div class="rc-chart-canvas-wrap" style="' + customHeightStyle + '"><canvas id="${canvasPrefix}' + safeKey + '"></canvas></div><div class="rc-chart-footer"><div>' + resetBtn + '</div><div class="rc-chart-badges" style="' + (displayBadges ? '' : 'display:none;') + '"><span class="' + statBadgeCls + '"><span id="badgeMaxLbl_' + safeKey + '">' + lbl1 + '</span><strong id="badgeMax_' + safeKey + '">--</strong></span><span class="' + statBadgeCls + '"><span id="badgeMinLbl_' + safeKey + '">' + lbl2 + '</span><strong id="badgeMin_' + safeKey + '">--</strong></span><span class="' + statBadgeCls + '"><span id="badgeAvgLbl_' + safeKey + '">' + lbl3 + '</span><strong id="badgeAvg_' + safeKey + '">--</strong></span></div></div></div>';
@@ -1213,6 +1213,10 @@ return lbl;
 if (zoomPluginConfig) {
 pluginsConfig.zoom = zoomPluginConfig;
 }
+if (typeof Chart !== 'undefined' && Chart.defaults && Chart.defaults.font) {
+Chart.defaults.font.family = 'Roboto, Helvetica, Arial, sans-serif';
+Chart.defaults.font.size = 12;
+}
 var newChart = new Chart(ctx, {
 type: 'line',
 data: {
@@ -1294,6 +1298,11 @@ return;
 var chunkSize = Math.max(3, colsCount);
 var pumpDeferred = function() {
 if (self._chartRenderToken !== renderToken) return;
+var liveContainer = document.getElementById('${renderTargetContainer}');
+if (!liveContainer || !document.documentElement || !document.documentElement.contains(liveContainer)) {
+self._progressiveRenderRaf = null;
+return;
+}
 var count = 0;
 while (deferredKeys.length > 0 && count < chunkSize) {
 renderSingleMetricChart(deferredKeys.shift());
@@ -1314,7 +1323,7 @@ self._progressiveRenderRaf = requestAnimationFrame(pumpDeferred);
 
 String getChildStandaloneBundleJs() {
     return getCachedChildStaticString("childStandaloneBundleJs") {
-        Map pBoot = parent?.getSubAppBootstrapData(null, null) ?: [:]
+        Map pBoot = resolveParentSharedJsBlocks()
         StringBuilder b = new StringBuilder(32768)
         b.append(pBoot.jsPrelude ?: "")
         b.append("\n")
@@ -1348,7 +1357,7 @@ this.loadSelectedDateFiles();
 this.startLivePolling();
 this.setupVisibilityListener();
 var fsResizeTimer = null;
-if (window._rcStandaloneResizeCleanup) window._rcStandaloneResizeCleanup();
+if (window._rcDeviceStandaloneResizeCleanup) window._rcDeviceStandaloneResizeCleanup();
 var onFsResize = function() {
 if (fsResizeTimer) clearTimeout(fsResizeTimer);
 fsResizeTimer = setTimeout(function() {
@@ -1357,7 +1366,7 @@ self.renderAllCharts();
 }, 100);
 };
 window.addEventListener('resize', onFsResize);
-window._rcStandaloneResizeCleanup = function() {
+window._rcDeviceStandaloneResizeCleanup = function() {
 if (fsResizeTimer) clearTimeout(fsResizeTimer);
 window.removeEventListener('resize', onFsResize);
 };
@@ -1397,7 +1406,12 @@ String generateStandaloneHtml(Map savedConfigMap = null) {
     String apiFilePath = "/apps/api/${childIdStr}/api/file?access_token=${tokenEnc}"
     String apiFilesBatchPath = "/apps/api/${childIdStr}/api/filesBatch?access_token=${tokenEnc}"
     String apiLivePath = "/apps/api/${childIdStr}/api/live?access_token=${tokenEnc}"
-    Map boot = parent.getSubAppBootstrapData(app.id as Long, savedConfigMap) ?: [:]
+    Map boot
+    try {
+        boot = parent.getSubAppStandaloneBootstrapData() ?: [:]
+    } catch (groovy.lang.MissingMethodException ignored) {
+        boot = parent.getSubAppBootstrapData(app.id as Long, savedConfigMap) ?: [:]
+    }
     Map metricOptions = (boot.metricOptions instanceof Map) ? (Map) boot.metricOptions : [:]
     Map metricUnits = (boot.metricUnits instanceof Map) ? (Map) boot.metricUnits : [:]
     Map metricMeta = (boot.metricMeta instanceof Map) ? (Map) boot.metricMeta : [:]
@@ -1431,34 +1445,42 @@ String generateStandaloneHtml(Map savedConfigMap = null) {
         collectionDisabled: collectionDisabled
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s54").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s59").toString()
     String mountFn = "_rcMountDeviceStandalone_${CHILD_STATIC_VERSION}"
-    String relCssUrl = "api/asset?k=child_css&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
-    String relJsUrl = "api/asset?k=standalone_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
+    String relCssUrl = "/apps/api/${childIdStr}/api/asset?k=child_css&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
+    String relJsUrl = "/apps/api/${childIdStr}/api/asset?k=standalone_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
+    String reqTheme = ((params?.theme ?: savedConfigMap?.theme ?: "auto").toString().trim().toLowerCase())
+    if (!(reqTheme in ["auto", "light", "dark"])) reqTheme = "auto"
+    String htmlThemeAttr = (reqTheme == "dark") ? ' data-theme="dark"' : ((reqTheme == "light") ? ' data-theme="light"' : "")
+    String themeCssHref = (reqTheme == "dark") ? "/ui2/themes/mdc-dark-indigo/theme.css" : "/ui2/themes/mdc-light-indigo/theme.css"
+    String criticalCss = (boot.criticalCss ?: (parent?.getCriticalAntiFoucCss() ?: "")).toString()
 
     StringBuilder sb = new StringBuilder(8192)
     sb.append(stripLibraryMarkers("""<!DOCTYPE html>
-<html lang="en">
+<html lang="en"${htmlThemeAttr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
 <title>Hub Device Graphing</title>
+<link id="rcStandaloneThemeCss" rel="stylesheet" href="${themeCssHref}">
+<link rel="stylesheet" href="/ui2/css/vue-hub2.min.css">
 <link rel="stylesheet" href="/ui2/css/primevue.min.css">
 <link rel="stylesheet" href="/ui2/css/primeflex.min.css">
 <link rel="stylesheet" href="/ui2/css/fontawesome.min.css">
 <link rel="stylesheet" href="/ui2/css/fontawesome-regular.min.css">
-${boot.headLinks ?: ""}
-${getSharedChartPreloadLinks(includeZoom)}"""))
+${getSharedChartPreloadLinks(includeZoom)}
+<script>(function(){try{var req='${reqTheme}';if(req==='auto'){var d=false,ls=window.localStorage;if(ls){for(var i=0;i<ls.length;i++){var k=ls.key(i)||'',v=String(ls.getItem(k)||'').toLowerCase();if((k.toLowerCase().indexOf('theme')>=0||k.toLowerCase().indexOf('dark')>=0)&&(v==='dark'||v==='true'||v.indexOf('mdc-dark')>=0)){d=true;break;}}}if(!d&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)d=true;if(d){document.documentElement.setAttribute('data-theme','dark');var tl=document.getElementById('rcStandaloneThemeCss');if(tl)tl.href='/ui2/themes/mdc-dark-indigo/theme.css';}}}catch(e){}})();</script>"""))
     if (childToken) {
-        sb.append("""<link rel="stylesheet" href="${relCssUrl}">""")
+        sb.append("""<style class="rc-critical-style">${criticalCss}</style><link rel="stylesheet" href="${relCssUrl}">""")
     } else {
         sb.append("<style class=\"rc-theme-style\">")
-        sb.append(boot.cssBlock ?: "")
+        sb.append(boot.cssBlock ?: (parent?.getCombinedParentCssBlock() ?: ""))
         sb.append("\n")
         sb.append(getSubAppCssBlock())
         sb.append("</style>")
     }
-    sb.append(stripLibraryMarkers("""<style>body{background-color:var(--surface-ground,#f4f6f9);color:var(--text-color,#212529);padding:15px;margin:0;font-family:var(--font-family,Roboto,system-ui,-apple-system,sans-serif);transition:background-color 0.2s ease,color 0.2s ease}.chart-card{background:var(--surface-card,#ffffff);border-radius:var(--border-radius,0.5rem);padding:15px;border:1px solid var(--surface-border,#dee2e6);min-width:0;box-sizing:border-box}</style>
+    sb.append(stripLibraryMarkers("""<style>html{font-size:14px}body{background-color:var(--surface-ground,#f4f6f9);color:var(--text-color,#212529);padding:1rem;margin:0;font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif);transition:background-color 0.2s ease,color 0.2s ease}.chart-card{background:var(--surface-card,#ffffff);border-radius:var(--border-radius,0.5rem);padding:1rem;border:1px solid var(--surface-border,#dee2e6);min-width:0;box-sizing:border-box}</style>
 </head>
 <body>
 <div class="w-full p-0" id="chartsContainer"></div>"""))
@@ -1475,7 +1497,7 @@ ${getSharedChartPreloadLinks(includeZoom)}"""))
 
 String getChildSvgBundleJs() {
     return getCachedChildStaticString("childSvgBundleJs") {
-        Map pBoot = parent?.getSubAppBootstrapData(null, null) ?: [:]
+        Map pBoot = resolveParentSharedJsBlocks()
         StringBuilder b = new StringBuilder(32768)
         b.append(pBoot.jsPrelude ?: "")
         b.append("\n")
@@ -1545,7 +1567,7 @@ var gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
 var tickColor = isDark ? '#94a3b8' : '#6c757d';
 var titleColor = isDark ? '#f8fafc' : '#2c3e50';
 if (active.length === 0) {
-container.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" width="100%" height="100%"><rect x="0" y="0" width="800" height="160" fill="' + surfaceBg + '"/><text x="400" y="85" text-anchor="middle" fill="' + tickColor + '" font-family="system-ui, sans-serif" font-size="15">No sensors selected to display.</text></svg>';
+container.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 160" width="100%" height="100%"><rect x="0" y="0" width="800" height="160" fill="' + surfaceBg + '"/><text x="400" y="85" text-anchor="middle" fill="' + tickColor + '" font-family="Roboto, Helvetica, Arial, sans-serif" font-size="14">No sensors selected to display.</text></svg>';
 return;
 }
 var colsCount = self.sanitizeCols ? self.sanitizeCols(self.layoutCols || self.currentLayout || '1') : (parseInt(self.layoutCols || self.currentLayout || '1', 10) || 1);
@@ -1562,7 +1584,7 @@ return;
 cardH = Math.max(100, Math.round(760 * (pctVal / 100)));
 } else if (hRaw.slice(-3) === 'rem' || hRaw.slice(-2) === 'em') {
 var emVal = Math.max(1, parseFloat(hRaw) || 20);
-cardH = Math.max(100, Math.min(10000, Math.round(emVal * 16)));
+cardH = Math.max(100, Math.min(10000, Math.round(emVal * 14)));
 } else {
 var parsedH = parseInt(hRaw, 10);
 if (!isNaN(parsedH) && parsedH >= 100) {
@@ -1634,6 +1656,10 @@ c.strokeRect(0.5, 0.5, ch.width - 1, ch.height - 1);
 c.restore();
 }
 };
+if (typeof Chart !== 'undefined' && Chart.defaults && Chart.defaults.font) {
+Chart.defaults.font.family = 'Roboto, Helvetica, Arial, sans-serif';
+Chart.defaults.font.size = 12;
+}
 var chartInstance = new Chart(canvas.getContext('2d'), {
 type: 'line',
 data: {
@@ -1669,7 +1695,7 @@ display: displayTitles,
 text: displayLabel,
 color: titleColor,
 align: 'center',
-font: { size: 15, weight: '600' },
+font: { family: 'Roboto, Helvetica, Arial, sans-serif', size: 14, weight: '600' },
 padding: { top: 2, bottom: displayBadges ? 2 : 10 }
 },
 subtitle: {
@@ -1677,7 +1703,7 @@ display: Boolean(displayBadges && statsSubtitle),
 text: statsSubtitle,
 color: tickColor,
 align: 'end',
-font: { size: 12, weight: '500' },
+font: { family: 'Roboto, Helvetica, Arial, sans-serif', size: 12, weight: '500' },
 padding: { bottom: 8 }
 }
 }
@@ -1712,7 +1738,12 @@ String generateSvgHtml(Map savedConfigMap = null) {
     String apiFilePath = "/apps/api/${childIdStr}/api/file?access_token=${tokenEnc}"
     String apiFilesBatchPath = "/apps/api/${childIdStr}/api/filesBatch?access_token=${tokenEnc}"
     String apiLivePath = "/apps/api/${childIdStr}/api/live?access_token=${tokenEnc}"
-    Map boot = parent.getSubAppBootstrapData(app.id as Long, savedConfigMap) ?: [:]
+    Map boot
+    try {
+        boot = parent.getSubAppStandaloneBootstrapData() ?: [:]
+    } catch (groovy.lang.MissingMethodException ignored) {
+        boot = parent.getSubAppBootstrapData(app.id as Long, savedConfigMap) ?: [:]
+    }
     Map metricOptions = (boot.metricOptions instanceof Map) ? (Map) boot.metricOptions : [:]
     Map metricUnits = (boot.metricUnits instanceof Map) ? (Map) boot.metricUnits : [:]
     Map metricMeta = (boot.metricMeta instanceof Map) ? (Map) boot.metricMeta : [:]
@@ -1745,9 +1776,9 @@ String generateSvgHtml(Map savedConfigMap = null) {
         collectionDisabled: collectionDisabled
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s54").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s59").toString()
     String mountFn = "_rcMountDeviceSvg_${CHILD_STATIC_VERSION}"
-    String relJsUrl = "api/asset?k=svg_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
+    String relJsUrl = "/apps/api/${childIdStr}/api/asset?k=svg_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
 
     StringBuilder sb = new StringBuilder(8192)
     sb.append(stripLibraryMarkers("""<!DOCTYPE html>
@@ -1757,7 +1788,7 @@ String generateSvgHtml(Map savedConfigMap = null) {
 <meta name="referrer" content="same-origin">
 <title>Hubitat Device SVG Export</title>
 ${getSharedChartPreloadLinks(false)}
-<style>body,html{margin:0;padding:0;width:100%;height:100%;overflow:auto;background:transparent;font-family:system-ui,-apple-system,sans-serif}#svgOutputContainer{width:100%;min-height:100%;display:flex;align-items:flex-start;justify-content:center}#svgOutputContainer svg{width:100%;height:auto;display:block}#exportCanvasHost{position:fixed;left:-10000px;top:0;pointer-events:none;opacity:0}</style>
+<style>html{font-size:14px}body,html{margin:0;padding:0;width:100%;height:100%;overflow:auto;background:transparent;font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif)}#svgOutputContainer{width:100%;min-height:100%;display:flex;align-items:flex-start;justify-content:center}#svgOutputContainer svg{width:100%;height:auto;display:block}#exportCanvasHost{position:fixed;left:-10000px;top:0;pointer-events:none;opacity:0}</style>
 </head>
 <body>
 <div id="svgOutputContainer"></div>

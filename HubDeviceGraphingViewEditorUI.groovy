@@ -98,17 +98,17 @@ String getSubAppCssBlock() {
 .rc-settings-grid {
 display: grid;
 grid-template-columns: 1fr;
-gap: 0.85rem;
+gap: 1rem;
 align-items: start;
 }
 .rc-settings-left, .rc-settings-right {
 display: flex;
 flex-direction: column;
-gap: 0.85rem;
+gap: 1rem;
 }
 details.hubitat-accordion.rc-sub-accordion > summary {
-padding: 0.72rem 0.95rem;
-font-size: 0.92rem;
+padding: 0.75rem 1rem;
+font-size: 1rem;
 font-weight: 600;
 background: var(--surface-ground, rgba(128, 128, 128, 0.06));
 border-radius: var(--border-radius, 0.5rem);
@@ -117,14 +117,55 @@ details.hubitat-accordion.rc-sub-accordion[open] > summary {
 border-bottom: 1px solid var(--surface-border, var(--border-color));
 border-bottom-left-radius: 0;
 border-bottom-right-radius: 0;
-margin-bottom: 0.75rem;
+padding-bottom: 0.75rem;
+margin-bottom: 0;
+}
+details.hubitat-accordion.rc-sub-accordion > .rc-accordion-body {
+padding: 1.25rem;
+}
+#generalSettingsAccordion > .rc-accordion-body, .rc-urls-fields {
+display: flex;
+flex-direction: column;
+gap: 1.25rem;
+}
+.rc-editor-field {
+display: flex;
+flex-direction: column;
+gap: 0.375rem;
+}
+.rc-editor-field > label {
+font-family: var(--font-family, Roboto, Helvetica, Arial, sans-serif);
+font-size: 1rem;
+font-weight: 600;
+color: var(--text-primary);
+margin: 0;
+padding: 0 0 0 0.25rem;
+line-height: 1.4;
+}
+#subAppNameInput, #fsHeightInput, #childSvgFull, #childSvgCompact, #childFsFull, #childFsCompact {
+height: 2.75rem !important;
+min-height: 2.75rem !important;
+padding: 0.5rem 1rem !important;
+font-family: var(--font-family, Roboto, Helvetica, Arial, sans-serif) !important;
+font-size: 1rem !important;
+border-radius: 1.5rem !important;
+box-sizing: border-box !important;
+}
+#generalSettingsAccordion .p-dropdown.w-full {
+height: 2.75rem !important;
+min-height: 2.75rem !important;
+}
+#generalSettingsAccordion .p-dropdown.w-full .p-dropdown-label {
+padding: 0 0.25rem 0 1rem !important;
+font-family: var(--font-family, Roboto, Helvetica, Arial, sans-serif) !important;
+font-size: 1rem !important;
 }
 .rc-date-range-inline {
 display: flex;
 align-items: center;
-gap: 0.6rem;
+gap: 0.5rem;
 margin-top: 0.5rem;
-padding: 0.6rem 0.75rem;
+padding: 0.5rem 0.75rem;
 background-color: var(--surface-card, var(--bg-primary));
 border: 1px solid var(--surface-border, var(--border-color));
 border-radius: var(--border-radius, 0.5rem);
@@ -142,27 +183,27 @@ text-align: center;
 width: 100%;
 min-height: 180px;
 padding: 0.75rem 1rem 2.25rem 1rem;
-gap: 18px;
+gap: 1rem;
 box-sizing: border-box;
 }
 #chartsLoadingSpinner .rc-loading-text {
-font-size: 20px;
+font-size: 1rem;
 line-height: 1.4;
 font-weight: 400;
-color: var(--text-color, #212529);
+color: var(--text-primary);
 }
-#chartsLoadingSpinner .hubitat-progress-spinner {
-width: 56px !important;
-height: 56px !important;
-font-size: 20px !important;
+#chartsLoadingSpinner .rc-loading-spinner {
+font-size: 1.5rem !important;
+color: var(--primary-color, #3f51b5);
 }
 .metric-item-row {
 display: flex;
 align-items: center;
 justify-content: space-between;
 flex-wrap: nowrap;
-gap: 0.5rem;
-padding: 0.45rem 0.75rem;
+gap: 0.75rem;
+min-height: 2.75rem;
+padding: 0.5rem 0.75rem;
 margin-bottom: 0;
 border: 1px solid var(--surface-border, var(--border-color));
 border-radius: var(--border-radius, 0.5rem);
@@ -177,18 +218,19 @@ background-color: var(--surface-hover, rgba(0, 0, 0, 0.03));
 }
 .metric-item-row.dragging { opacity: 0.45; border: 1px dashed var(--primary-color, #3f51b5); }
 .metric-item-row.drag-over { border-top: 2px solid var(--primary-color, #3f51b5); }
-.metric-item-left { display: flex; align-items: center; gap: 0.65rem; flex: 0 1 auto; min-width: 0; }
-.metric-item-row .p-inputswitch { margin-right: 0.15rem; flex-shrink: 0; }
-.metric-item-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.45rem; margin-left: auto; flex-shrink: 0; }
+.metric-item-left { display: flex; align-items: center; gap: 0.75rem; flex: 0 1 auto; min-width: 0; }
+.metric-item-row .p-inputswitch { margin-right: 0.25rem; flex-shrink: 0; }
+.metric-item-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-left: auto; flex-shrink: 0; }
 input.p-inputtext.metric-title-input, .metric-title-input {
 width: 230px !important;
 max-width: 250px !important;
-min-width: 115px !important;
+min-width: 120px !important;
 flex: 0 1 230px !important;
-height: 2.2rem !important;
-min-height: 2.2rem !important;
-padding: 0.3rem 0.75rem !important;
-font-size: 0.875rem !important;
+height: 2.4rem !important;
+min-height: 2.4rem !important;
+padding: 0.375rem 0.875rem !important;
+font-family: var(--font-family, Roboto, Helvetica, Arial, sans-serif) !important;
+font-size: 1rem !important;
 box-sizing: border-box !important;
 }
 .rc-metric-filter-bar {
@@ -196,7 +238,7 @@ display: flex;
 flex-wrap: wrap;
 align-items: center;
 gap: 0.5rem;
-padding: 0.6rem 0.85rem;
+padding: 0.75rem 1rem;
 border-radius: var(--border-radius, 0.5rem);
 border: 1px solid var(--surface-border, var(--border-color));
 background: var(--surface-ground, rgba(128, 128, 128, 0.06));
@@ -206,10 +248,10 @@ display: inline-flex;
 flex: 0 0 auto;
 }
 .rc-metric-filter-bar .p-dropdown.rc-pv-dropdown-compact {
-height: 2.2rem !important;
-min-height: 2.2rem !important;
+height: 2.4rem !important;
+min-height: 2.4rem !important;
 width: auto !important;
-min-width: 170px !important;
+min-width: 160px !important;
 max-width: 260px !important;
 flex: 0 0 auto !important;
 flex-shrink: 0;
@@ -217,9 +259,9 @@ flex-shrink: 0;
 .rc-metric-filter-bar .p-dropdown.rc-pv-dropdown-compact .p-dropdown-label {
 width: auto !important;
 flex: 1 1 auto !important;
-padding: 0.35rem 0.2rem 0.35rem 0.85rem !important;
-font-size: 0.875rem !important;
-line-height: 1.3 !important;
+padding: 0 0.25rem 0 0.875rem !important;
+font-size: 1rem !important;
+line-height: 1.25 !important;
 color: var(--text-color, var(--text-primary)) !important;
 }
 .rc-metric-filter-bar .p-dropdown.rc-pv-dropdown-compact .p-dropdown-trigger {
@@ -239,17 +281,18 @@ flex: 1 1 180px;
 }
 .rc-metric-search-wrap > i.rc-search-icon {
 position: absolute;
-left: 0.8rem;
+left: 0.875rem;
 color: var(--text-color-secondary, var(--text-secondary));
-font-size: 0.82rem;
+font-size: 0.875rem;
 pointer-events: none;
 z-index: 2;
 }
 input.p-inputtext.rc-metric-search-input, .rc-metric-search-input {
-padding: 0.35rem 1.9rem 0.35rem 2.25rem !important;
-font-size: 0.875rem !important;
-height: 2.2rem !important;
-min-height: 2.2rem !important;
+padding: 0.375rem 2rem 0.375rem 2.25rem !important;
+font-family: var(--font-family, Roboto, Helvetica, Arial, sans-serif) !important;
+font-size: 1rem !important;
+height: 2.4rem !important;
+min-height: 2.4rem !important;
 border-radius: 1.5rem !important;
 width: 100% !important;
 box-sizing: border-box !important;
@@ -261,30 +304,31 @@ background: transparent !important;
 border: none !important;
 color: var(--text-color-secondary, var(--text-secondary));
 cursor: pointer;
-padding: 0.2rem;
+padding: 0.25rem;
 display: none;
 align-items: center;
 justify-content: center;
 line-height: 1;
-font-size: 0.82rem;
+font-size: 0.875rem;
 }
 .rc-metric-search-clear:hover {
 color: var(--text-color, var(--text-primary));
 }
 #resetMetricListBtn {
-font-size: 0.875rem !important;
-padding: 0 0.85rem !important;
-height: 2.2rem !important;
-min-height: 2.2rem !important;
+font-family: var(--font-family, Roboto, Helvetica, Arial, sans-serif) !important;
+font-size: 1rem !important;
+padding: 0 1rem !important;
+height: 2.4rem !important;
+min-height: 2.4rem !important;
 white-space: nowrap !important;
 width: auto !important;
 min-width: 0 !important;
 margin-left: auto;
 }
-@media (max-width: 720px) {
+@media (max-width: 980px) {
 .metric-item-row { flex-wrap: wrap; }
 .metric-item-left { flex: 1 1 220px; }
-input.p-inputtext.metric-title-input, .metric-title-input { flex: 1 1 160px !important; max-width: 100% !important; }
+input.p-inputtext.metric-title-input, .metric-title-input { flex: 1 1 180px !important; max-width: 100% !important; }
 }
 input.metric-color-input {
 -webkit-appearance: none;
@@ -315,7 +359,7 @@ text-align: right;
 }
 .drag-handle {
 color: var(--text-color-secondary, #6c757d);
-font-size: 0.95rem;
+font-size: 0.875rem;
 line-height: 1;
 margin-right: 2px;
 cursor: grab;
@@ -324,8 +368,8 @@ cursor: grab;
 position: relative;
 background: var(--surface-card, var(--bg-primary));
 border-radius: var(--border-radius, 0.5rem);
-padding: 0.85rem 1rem;
-margin-bottom: 0.85rem;
+padding: 1rem;
+margin-bottom: 1rem;
 border: 1px solid var(--surface-border, var(--border-color));
 box-shadow: none;
 min-width: 0;
@@ -336,14 +380,14 @@ transition: border-color 0.15s ease, opacity 0.15s ease;
 .chart-card-main.drag-over { border-top: 2px solid var(--primary-color, #3f51b5); }
 .chart-card-drag-handle {
 position: absolute;
-top: 0.55rem;
-left: 0.65rem;
+top: 0.5rem;
+left: 0.75rem;
 z-index: 10;
 color: var(--text-color-secondary, #6c757d);
-font-size: 1.1rem;
+font-size: 1rem;
 line-height: 1;
-padding: 0.2rem 0.35rem;
-border-radius: 0.35rem;
+padding: 0.25rem 0.375rem;
+border-radius: 0.375rem;
 cursor: grab;
 user-select: none;
 transition: color 0.15s ease, background-color 0.15s ease;
@@ -365,14 +409,14 @@ min-width: 0;
 padding: 0 1.75rem;
 box-sizing: border-box;
 overflow-wrap: anywhere;
-gap: 0.45rem;
+gap: 0.5rem;
 margin-bottom: 0.5rem;
 font-weight: 600 !important;
 font-size: 1rem !important;
 color: var(--text-color, #212529) !important;
 }
-.rc-chart-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; gap: 0.4rem; }
-.rc-chart-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-left: auto; }
+.rc-chart-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem; }
+.rc-chart-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-left: auto; }
 .rc-chart-canvas-wrap { position: relative; height: 260px; max-height: 260px; width: 100%; }
 .rc-smoothing-help-popup { width: 400px !important; max-width: calc(100vw - 24px) !important; }
         """)
@@ -381,7 +425,7 @@ color: var(--text-color, #212529) !important;
 
 String getChildEditorBundleJs() {
     return getCachedChildStaticString("childEditorBundleJs") {
-        Map pBoot = parent?.getSubAppBootstrapData(null, null) ?: [:]
+        Map pBoot = resolveParentSharedJsBlocks()
         StringBuilder b = new StringBuilder(32768)
         b.append(pBoot.jsPrelude ?: "")
         b.append("\n")
@@ -541,7 +585,7 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
         rememberChildAccordions: rememberChildAccordions
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s54").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s59").toString()
     String mountFn = "_rcMountDeviceChildEditor_${CHILD_STATIC_VERSION}"
 
     StringBuilder sb = new StringBuilder(10240)
@@ -551,7 +595,7 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
         String cssHref = "/apps/api/${childIdStr}/api/asset?k=child_css&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
         sb.append("<style class=\"rc-critical-style\">")
         sb.append(boot.criticalCss ?: "")
-        sb.append("#chartsLoadingSpinner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;min-height:180px;padding:0.75rem 1rem 2.25rem 1rem;gap:18px;box-sizing:border-box}</style>")
+        sb.append("#chartsLoadingSpinner{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;min-height:180px;padding:0.75rem 1rem 2.25rem 1rem;gap:1rem;box-sizing:border-box}</style>")
         sb.append("<link rel=\"stylesheet\" href=\"${cssHref}\">")
     } else {
         sb.append("<style class=\"rc-theme-style\">")
@@ -570,15 +614,15 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
     sb.append(renderSharedGraphSettingsAccordionHtml())
 
     // 2. Preview Accordion (Middle - open by default)
-    sb.append("""<details id="previewAccordion" class="p-card p-component border-1 surface-border border-round-lg shadow-none mb-3 hubitat-accordion" data-pc-name="card" data-pc-section="root" open><summary><div class="hubitat-summary-left"><span>Preview</span></div><span id="previewAccordionIcon" class="hubitat-accordion-icon"><i class="fa-regular fa-chevron-down"></i></span></summary><div class="rc-accordion-body"><div id="mainChartsContainer"><div id="chartsLoadingSpinner"><div class="rc-loading-text">Please wait, loading graphs ...</div><span class="hubitat-progress-spinner" role="status" aria-label="Loading"></span></div></div></div></details>""")
+    sb.append("""<details id="previewAccordion" class="p-card p-component border-1 surface-border border-round-lg shadow-none mb-3 hubitat-accordion" data-pc-name="card" data-pc-section="root" open><summary><div class="hubitat-summary-left"><span>Preview</span></div><span id="previewAccordionIcon" class="hubitat-accordion-icon"><i class="fa-regular fa-chevron-down"></i></span></summary><div class="rc-accordion-body"><div id="mainChartsContainer"><div id="chartsLoadingSpinner"><div class="rc-loading-text">Please wait, loading graphs ...</div><i class="fa-regular fa-spinner fa-spin rc-loading-spinner" role="status" aria-label="Loading"></i></div></div></div></details>""")
 
     // 3. Fullscreen and SVG Image URLs Accordion (Bottom - always minimized on load)
-    sb.append("""<details id="urlsAccordion" class="p-card p-component border-1 surface-border border-round-lg shadow-none mb-3 hubitat-accordion" data-pc-name="card" data-pc-section="root"><summary><div class="hubitat-summary-left"><span>Fullscreen and SVG Image URLs</span></div><span id="urlsAccordionIcon" class="hubitat-accordion-icon"><i class="fa-regular fa-chevron-down"></i></span></summary><div class="rc-accordion-body"><div class="flex flex-column gap-3"><div class="flex flex-column gap-1"><label for="childSvgFull" class="font-bold pl-2 flex align-items-center"><span>SVG URL (Full Parameters)</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Standalone SVG image URL with all graph and color parameters embedded directly in the query string.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childSvgFull" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childSvgFull"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div><div class="flex flex-column gap-1"><label for="childSvgCompact" class="font-bold pl-2 flex align-items-center"><span>Compact SVG URL (App ID #${childIdStr})</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Short SVG image URL that loads this Graph's saved settings automatically by ID. Any changes made above take effect immediately without changing this URL.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childSvgCompact" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childSvgCompact"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div><div class="flex flex-column gap-1"><label for="childFsFull" class="font-bold pl-2 flex align-items-center"><span>Fullscreen URL (Full Parameters)</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Interactive Chart.js fullscreen page URL with all parameters embedded in the query string.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childFsFull" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childFsFull"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div><div class="flex flex-column gap-1"><label for="childFsCompact" class="font-bold pl-2 flex align-items-center"><span>Fullscreen Compact URL (App ID #${childIdStr})</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Short interactive fullscreen URL tied to App ID #${childIdStr}. Updating settings above automatically updates this view.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childFsCompact" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childFsCompact"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div></div></div></details>""")
+    sb.append("""<details id="urlsAccordion" class="p-card p-component border-1 surface-border border-round-lg shadow-none mb-3 hubitat-accordion" data-pc-name="card" data-pc-section="root"><summary><div class="hubitat-summary-left"><span>Fullscreen and SVG Image URLs</span></div><span id="urlsAccordionIcon" class="hubitat-accordion-icon"><i class="fa-regular fa-chevron-down"></i></span></summary><div class="rc-accordion-body"><div class="rc-urls-fields"><div class="rc-editor-field"><label for="childSvgFull" class="font-semibold pl-1 flex align-items-center"><span>SVG URL (Full Parameters)</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Standalone SVG image URL with all graph and color parameters embedded directly in the query string.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childSvgFull" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childSvgFull"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div><div class="rc-editor-field"><label for="childSvgCompact" class="font-semibold pl-1 flex align-items-center"><span>Compact SVG URL (App ID #${childIdStr})</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Short SVG image URL that loads this Graph's saved settings automatically by ID. Any changes made above take effect immediately without changing this URL.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childSvgCompact" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childSvgCompact"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div><div class="rc-editor-field"><label for="childFsFull" class="font-semibold pl-1 flex align-items-center"><span>Fullscreen URL (Full Parameters)</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Interactive Chart.js fullscreen page URL with all parameters embedded in the query string.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childFsFull" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childFsFull"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div><div class="rc-editor-field"><label for="childFsCompact" class="font-semibold pl-1 flex align-items-center"><span>Fullscreen Compact URL (App ID #${childIdStr})</span><span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Short interactive fullscreen URL tied to App ID #${childIdStr}. Updating settings above automatically updates this view.</span></span></label><div class="flex align-items-center gap-2 w-full"><input type="text" id="childFsCompact" class="p-inputtext p-component w-full border-round-3xl flex-1" data-pc-name="inputtext" data-pc-section="root" readonly><button type="button" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0 btn-copy-url" data-target="childFsCompact"><span class="p-button-icon p-button-icon-left fa-regular fa-copy"></span><span class="p-button-label">Copy</span></button></div></div></div></div></details>""")
     sb.append("</div>")
 
     if (childToken) {
         String jsUrl = "/apps/api/${childIdStr}/api/asset?k=editor_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
-        sb.append("""<script>(function(){var b=${bootJson},fn='${mountFn}',u='${jsUrl}';try{var pId=String((b&&b.parentId)||'').trim(),bar=document.getElementById('divAppUISettings');if(pId&&pId!=='0'&&bar&&!document.getElementById('rcBackToParentWrap')){var pUrl='/installedapp/configure/'+encodeURIComponent(pId)+'/mainPage',w=document.createElement('div'),a=document.createElement('a'),ic=document.createElement('span'),ttl='Back to '+((b&&b.suiteTitle)||'Hub Device Graphing'),tEl=document.getElementById('divAppUIAppTitle');w.id='rcBackToParentWrap';w.className='p-1';a.id='rcBackToParentLink';a.href=pUrl;a.title=ttl;a.setAttribute('aria-label',ttl);a.className='p-button p-component p-button-icon-only p-button-rounded p-button-text home-page-icon-button flex-shrink-0 no-underline';var goP=function(ev){if(ev&&(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey||(ev.button!=null&&ev.button!==0)))return;if(ev){ev.preventDefault();ev.stopPropagation();}window.location.href=pUrl;};a.addEventListener('click',goP);a.addEventListener('keydown',function(ev){if(ev&&(ev.key==='Enter'||ev.key===' '))goP(ev);});ic.className='p-button-icon fa-regular fa-arrow-left';a.appendChild(ic);w.appendChild(a);if(tEl&&tEl.parentElement===bar)bar.insertBefore(w,tEl.nextSibling);else bar.insertBefore(w,bar.firstChild);}}catch(eB){}if(typeof window[fn]==='function'){window[fn](b);return;}var s=document.createElement('script');s.src=u;s.async=false;s.onload=function(){if(typeof window[fn]==='function')window[fn](b);};document.head.appendChild(s);})();</script>""")
+        sb.append("""<script>(function(){var b=${bootJson},fn='${mountFn}',u='${jsUrl}';try{var pId=String((b&&b.parentId)||'').trim(),bar=document.getElementById('divAppUISettings'),oldW=document.getElementById('rcBackToParentWrap');if(oldW){try{oldW.remove();}catch(eOw){}}if(pId&&pId!=='0'&&bar){var pUrl='/installedapp/configure/'+encodeURIComponent(pId)+'/mainPage',w=document.createElement('div'),a=document.createElement('a'),ic=document.createElement('span'),ttl='Back to '+((b&&b.suiteTitle)||'Hub Device Graphing'),tEl=document.getElementById('divAppUIAppTitle');w.id='rcBackToParentWrap';w.className='p-1';a.id='rcBackToParentLink';a.href=pUrl;a.title=ttl;a.setAttribute('aria-label',ttl);a.className='p-button p-component p-button-icon-only p-button-rounded p-button-text home-page-icon-button flex-shrink-0 no-underline';var goP=function(ev){if(ev&&(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey||(ev.button!=null&&ev.button!==0)))return;if(ev){ev.preventDefault();ev.stopPropagation();}window.location.href=pUrl;};a.addEventListener('click',goP);a.addEventListener('keydown',function(ev){if(ev&&(ev.key==='Enter'||ev.key===' '))goP(ev);});ic.className='p-button-icon fa-regular fa-arrow-left';a.appendChild(ic);w.appendChild(a);if(tEl&&tEl.parentElement===bar)bar.insertBefore(w,tEl.nextSibling);else bar.insertBefore(w,bar.firstChild);}}catch(eB){}if(typeof window[fn]==='function'){window[fn](b);return;}var s=document.createElement('script');s.src=u;s.async=false;s.onload=function(){if(typeof window[fn]==='function')window[fn](b);};document.head.appendChild(s);})();</script>""")
     } else {
         sb.append("<script>(function(){")
         sb.append(getChildEditorBundleJs())
@@ -603,20 +647,20 @@ String renderSharedGraphSettingsAccordionHtml() {
 <summary>
 <div class="hubitat-summary-left flex align-items-center">
 <span>General Settings</span>
-<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Configure the Graph name, date range, granularity, smoothing, scaling, titles, stats, theme, zoom, columns, and graph height.</span></span>
+<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Configure the Graph name, date range, granularity, smoothing, scaling, titles, stats, crosshair (synchronized scrubbing), theme, zoom, columns, and graph height.</span></span>
 </div>
 <span id="generalSettingsAccordionIcon" class="hubitat-accordion-icon"><i class="fa-regular fa-chevron-down"></i></span>
 </summary>
 <div class="rc-accordion-body">
-<div class="flex flex-column gap-1">
-<label for="subAppNameInput" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="subAppNameInput" class="font-semibold pl-1 flex align-items-center">
 <span>Graph Name</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Name of this Graph in Hub Device Graphing and your Hubitat Apps list. Leave empty or edit as desired.</span></span>
 </label>
 <input type="text" id="subAppNameInput" class="p-inputtext p-component w-full border-round-3xl" placeholder="e.g. All devices" aria-label="Graph Name" data-pc-name="inputtext" data-pc-section="root">
 </div>
-<div class="flex flex-column gap-1">
-<label for="datePresetSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="datePresetSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Date Range</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Select which time window of recorded device files to load and display on the graphs.</span></span>
 </label>
@@ -628,13 +672,13 @@ String renderSharedGraphSettingsAccordionHtml() {
 <option value="custom">Specific Date Range...</option>
 </select>
 <div id="customDateRangeGroup" class="rc-date-range-inline" style="display:none;">
-<select id="dateFilterFrom" class="p-inputtext p-component border-round-3xl" data-pc-name="inputtext" data-pc-section="root"></select>
+<select id="dateFilterFrom" class="p-inputtext p-component border-round-3xl rc-pv-select-compact" data-pc-name="inputtext" data-pc-section="root"></select>
 <span class="text-sm text-600 font-semibold">to</span>
-<select id="dateFilterTo" class="p-inputtext p-component border-round-3xl" data-pc-name="inputtext" data-pc-section="root"></select>
+<select id="dateFilterTo" class="p-inputtext p-component border-round-3xl rc-pv-select-compact" data-pc-name="inputtext" data-pc-section="root"></select>
 </div>
 </div>
-<div class="flex flex-column gap-1">
-<label for="granularitySelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="granularitySelector" class="font-semibold pl-1 flex align-items-center">
 <span>View Granularity</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Aggregate data points over 5, 15, or 60 minutes to smooth out short spikes and speed up long-range views.</span></span>
 </label>
@@ -645,8 +689,8 @@ String renderSharedGraphSettingsAccordionHtml() {
 <option value="60" selected>1-Hour Average</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="smoothingSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="smoothingSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Graph Smoothing</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup rc-smoothing-help-popup"><span class="block mb-1">Smooths the displayed graph line only — stored raw sensor data and Min/Max/Avg stats are never altered:</span><span class="block mb-1"><strong>Off:</strong> Plots exact raw/granular sensor readings with no filtering.</span><span class="block mb-1"><strong>Light:</strong> Removes brief 1–3 min sensor glitches/ticks (~7m median + moving average) while keeping fast real changes.</span><span class="block mb-1"><strong>Medium:</strong> Filters out short drafts, sensor jitter, and step noise (~15m median + weighted average) while keeping heating/cooling curves crisp.</span><span class="block"><strong>High:</strong> Applies a broad ~30–45m median + weighted trend filter for clean long-term multi-day curves.</span></span></span>
 </label>
@@ -657,59 +701,59 @@ String renderSharedGraphSettingsAccordionHtml() {
 <option value="high">High</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="yScaleSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="yScaleSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Y-Axis Scaling</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Full Range starts the Y-axis at 0. Adjusted Range zooms the Y-axis to ±10% around the visible min/max values.</span></span>
 </label>
 <select id="yScaleSelector" class="p-inputtext p-component w-full border-round-3xl" data-pc-name="inputtext" data-pc-section="root">
-<option value="full">Full Range</option>
 <option value="adjusted" selected>Adjusted Range (±10%)</option>
+<option value="full">Full Range</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="showTitlesSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="showTitlesSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Graph Titles</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Show or hide the metric title header above each graph card.</span></span>
 </label>
 <select id="showTitlesSelector" class="p-inputtext p-component w-full border-round-3xl" data-pc-name="inputtext" data-pc-section="root">
-<option value="true" selected>Show Titles</option>
 <option value="false">Hide Titles</option>
+<option value="true" selected>Show Titles</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="showStatsSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="showStatsSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Min / Max / Avg Stats</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Show or hide summary badges on each graph card (Max, Min, and Avg on numeric graphs; Active %, Events, and Last state on binary graphs).</span></span>
 </label>
 <select id="showStatsSelector" class="p-inputtext p-component w-full border-round-3xl" data-pc-name="inputtext" data-pc-section="root">
-<option value="true" selected>Show Stats</option>
 <option value="false">Hide Stats</option>
+<option value="true" selected>Show Stats</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="syncScrubbingSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="syncScrubbingSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Crosshair / Synchronized Scrubbing</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">When enabled, hovering over any graph draws a vertical time crosshair and displays synchronized tooltips across all visible graphs at that exact timestamp.</span></span>
 </label>
 <select id="syncScrubbingSelector" class="p-inputtext p-component w-full border-round-3xl" data-pc-name="inputtext" data-pc-section="root">
-<option value="true" selected>Enabled (Sync All Tooltips &amp; Crosshairs)</option>
 <option value="false">Disabled</option>
+<option value="true" selected>Enabled (Sync All Tooltips &amp; Crosshairs)</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="themeSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="themeSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Theme</span>
-<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Choose Light or Dark mode, or Auto to follow your browser/OS color scheme.</span></span>
+<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Choose Light or Dark mode, or Auto to follow your Hubitat UI2 theme and browser/OS color scheme.</span></span>
 </label>
 <select id="themeSelector" class="p-inputtext p-component w-full border-round-3xl" data-pc-name="inputtext" data-pc-section="root">
-<option value="auto" selected>Auto (System Default)</option>
-<option value="light">Light</option>
+<option value="auto" selected>Auto (Follow Hubitat / System)</option>
 <option value="dark">Dark</option>
+<option value="light">Light</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="zoomPanSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="zoomPanSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Graph Zoom &amp; Pan</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Enable mouse-wheel/pinch zooming and click-drag panning along the time axis.</span></span>
 </label>
@@ -718,8 +762,8 @@ String renderSharedGraphSettingsAccordionHtml() {
 <option value="true">Enabled</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="layoutSelector" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="layoutSelector" class="font-semibold pl-1 flex align-items-center">
 <span>Columns</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Choose how many columns (1 to 10) to display per row. Additional selected sensors automatically wrap onto the next row(s).</span></span>
 </label>
@@ -736,8 +780,8 @@ String renderSharedGraphSettingsAccordionHtml() {
 <option value="10">10 Columns</option>
 </select>
 </div>
-<div class="flex flex-column gap-1">
-<label for="fsHeightInput" class="font-bold pl-2 flex align-items-center">
+<div class="rc-editor-field">
+<label for="fsHeightInput" class="font-semibold pl-1 flex align-items-center">
 <span>Graph Height</span>
 <span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Height of each graph in px (min 100px), % or vh (0 to 100% of viewport), rem, or em. Tap or hold Up/Down arrow keys to adjust in 1-unit steps with accelerating speed.</span></span>
 </label>
@@ -751,7 +795,7 @@ String renderSharedGraphSettingsAccordionHtml() {
 <summary>
 <div class="hubitat-summary-left flex align-items-center">
 <span>Visible Graphs and Display Order</span>
-<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Toggle devices/sensors to show them, drag rows (or drag the ⠿ handle in the upper-left corner of any graph in Preview) to reorder, edit the text box to rename a graph, or click the color swatch to customize its line color.</span></span>
+<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Toggle devices/sensors to show them, drag rows (or drag the grip handle in the upper-left corner of any graph in Preview) to reorder, edit the text box to rename a graph, or click the color swatch to customize its line color.</span></span>
 </div>
 <span id="visibleGraphsAccordionIcon" class="hubitat-accordion-icon"><i class="fa-regular fa-chevron-down"></i></span>
 </summary>
@@ -761,16 +805,16 @@ String renderSharedGraphSettingsAccordionHtml() {
 <span id="metricRoomFilterMount"></span>
 <select id="metricSortSelector" class="p-inputtext p-component border-round-3xl rc-pv-select-compact" aria-label="Sort devices and sensors" data-pc-name="inputtext" data-pc-section="root">
 <option value="custom" selected>Sort: Custom</option>
-<option value="type">Sort: Type</option>
 <option value="name">Sort: Name</option>
 <option value="room">Sort: Room</option>
+<option value="type">Sort: Type</option>
 </select>
 <div class="rc-metric-search-wrap">
 <i class="fa-regular fa-magnifying-glass rc-search-icon" aria-hidden="true"></i>
 <input type="text" id="metricFilterInput" class="p-inputtext p-component border-round-3xl rc-metric-search-input" placeholder="Filter by type, name, or room..." aria-label="Filter by type, device or sensor name, or room" data-pc-name="inputtext" data-pc-section="root">
 <button type="button" id="metricFilterClearBtn" class="rc-metric-search-clear" title="Clear filter" aria-label="Clear filter"><i class="fa-regular fa-xmark"></i></button>
 </div>
-<button type="button" id="resetMetricListBtn" class="p-button p-component reliability-action-button p-button-rounded px-3 white-space-nowrap flex-shrink-0" style="height:2.2rem;margin-left:auto;" title="Reset all graph names, colors, order, and selection to defaults"><span class="p-button-icon p-button-icon-left fa-regular fa-rotate-left"></span><span class="p-button-label">Reset to Default</span></button>
+<button type="button" id="resetMetricListBtn" class="p-button p-component reliability-action-button p-button-rounded white-space-nowrap flex-shrink-0" title="Reset all graph names, colors, order, and selection to defaults"><span class="p-button-icon p-button-icon-left fa-regular fa-rotate-left"></span><span class="p-button-label">Reset to Default</span></button>
 </div>
 <div id="metricOrderList" class="flex flex-column gap-2"></div>
 </div>
@@ -948,12 +992,21 @@ function onMutate() {
 if (self._pageUnloading || self._syncingHostHeader || rafScheduled) return;
 if (!document.getElementById('rcChildPageRoot') || (window.frameElement && !window.frameElement.isConnected)) {
 cleanupObservers();
+if (window._rcDeviceChildSpaCleanup) window._rcDeviceChildSpaCleanup();
+if (window._rcDeviceParentSpaCleanup) window._rcDeviceParentSpaCleanup();
+if (window._rcDeviceConfigSpaCleanup) window._rcDeviceConfigSpaCleanup();
 return;
 }
 rafScheduled = true;
 requestAnimationFrame(function() {
 rafScheduled = false;
-if (!document.getElementById('rcChildPageRoot')) { cleanupObservers(); return; }
+if (!document.getElementById('rcChildPageRoot')) {
+cleanupObservers();
+if (window._rcDeviceChildSpaCleanup) window._rcDeviceChildSpaCleanup();
+if (window._rcDeviceParentSpaCleanup) window._rcDeviceParentSpaCleanup();
+if (window._rcDeviceConfigSpaCleanup) window._rcDeviceConfigSpaCleanup();
+return;
+}
 self.syncHostPageTitleAndHeader();
 });
 }
@@ -1049,19 +1102,19 @@ var na = (self.metricCustomLabels && self.metricCustomLabels[ka] && self.metricC
 var nb = (self.metricCustomLabels && self.metricCustomLabels[kb] && self.metricCustomLabels[kb].trim()) ? self.metricCustomLabels[kb].trim() : mb.name;
 var cmp = 0;
 if (mode === 'type') {
-cmp = ma.type.localeCompare(mb.type, undefined, { numeric: true, sensitivity: 'base' });
-if (cmp === 0) cmp = na.localeCompare(nb, undefined, { numeric: true, sensitivity: 'base' });
-if (cmp === 0) cmp = ma.room.localeCompare(mb.room, undefined, { numeric: true, sensitivity: 'base' });
+cmp = natCmp(ma.type, mb.type);
+if (cmp === 0) cmp = natCmp(na, nb);
+if (cmp === 0) cmp = natCmp(ma.room, mb.room);
 } else if (mode === 'room') {
-cmp = ma.room.localeCompare(mb.room, undefined, { numeric: true, sensitivity: 'base' });
-if (cmp === 0) cmp = na.localeCompare(nb, undefined, { numeric: true, sensitivity: 'base' });
-if (cmp === 0) cmp = ma.type.localeCompare(mb.type, undefined, { numeric: true, sensitivity: 'base' });
+cmp = natCmp(ma.room, mb.room);
+if (cmp === 0) cmp = natCmp(na, nb);
+if (cmp === 0) cmp = natCmp(ma.type, mb.type);
 } else {
-cmp = na.localeCompare(nb, undefined, { numeric: true, sensitivity: 'base' });
-if (cmp === 0) cmp = ma.type.localeCompare(mb.type, undefined, { numeric: true, sensitivity: 'base' });
-if (cmp === 0) cmp = ma.room.localeCompare(mb.room, undefined, { numeric: true, sensitivity: 'base' });
+cmp = natCmp(na, nb);
+if (cmp === 0) cmp = natCmp(ma.type, mb.type);
+if (cmp === 0) cmp = natCmp(ma.room, mb.room);
 }
-return cmp !== 0 ? cmp : String(ka).localeCompare(String(kb));
+return cmp !== 0 ? cmp : natCmp(ka, kb);
 });
 return base;
 },
@@ -1213,10 +1266,10 @@ var switchHtml = '<div class="p-inputswitch p-component p-inputswitch-fixed-widt
 var colorInput = '<input type="color" class="metric-color-input" data-metric="' + k + '" value="' + currentColor + '" title="Click to choose graph color">';
 var titleInput = '<input type="text" class="p-inputtext p-component border-round-3xl metric-title-input" data-pc-name="inputtext" data-pc-section="root" data-metric="' + k + '" value="' + safeTitle + '" placeholder="' + safeDefaultTitle + '" aria-label="Edit graph name" title="Edit graph name">';
 var typeBadge = '<span class="rc-meta-pill rc-meta-type" title="Type: ' + safeType + '"><span>' + safeType + '</span></span>';
-var roomBadge = '<span class="rc-meta-pill rc-meta-room' + (meta.isUnassignedRoom ? ' is-unassigned' : '') + '" title="Room: ' + safeRoom + '"><span>' + safeRoom + '</span></span>';
+var roomBadge = '<span class="rc-meta-pill rc-meta-room' + (meta.isUnassignedRoom ? ' is-unassigned' : '') + '" title="Room: ' + safeRoom + '">' + (meta.isUnassignedRoom ? '' : '<i class="fa-regular fa-bed-front" aria-hidden="true"></i>') + '<span>' + safeRoom + '</span></span>';
 html += '<div class="metric-item-row" draggable="true" data-metric="' + k + '" data-index="' + idx + '">' +
 '<div class="metric-item-left">' +
-'<span class="drag-handle">⠿</span>' +
+'<span class="drag-handle"><i class="fa-regular fa-grip-dots-vertical" aria-hidden="true"></i></span>' +
 switchHtml +
 '<i class="fa-regular ' + iconClass + ' text-600 fa-fw flex-shrink-0"></i>' +
 titleInput +
@@ -1412,8 +1465,70 @@ el.open = Boolean(item.defaultOpen);
 applyAccordionInitialStates();
 self.setupAccordionToggles(subAppAccordions);
 if (window._rcDeviceChildSpaCleanup) window._rcDeviceChildSpaCleanup();
+if (window._rcDeviceParentSpaCleanup) window._rcDeviceParentSpaCleanup();
+if (window._rcDeviceConfigSpaCleanup) window._rcDeviceConfigSpaCleanup();
 var spaCleanups = [];
+var spaCleanedUp = false;
 window._rcDeviceChildSpaCleanup = function() {
+if (spaCleanedUp) return;
+spaCleanedUp = true;
+window._rcDeviceChildSpaCleanup = null;
+self._pageUnloading = true;
+self._chartRenderToken = (self._chartRenderToken || 0) + 1;
+if (self._progressiveRenderRaf) {
+try { cancelAnimationFrame(self._progressiveRenderRaf); } catch (eRaf) {}
+self._progressiveRenderRaf = null;
+}
+if (self._saveTimer) {
+clearTimeout(self._saveTimer);
+self._saveTimer = null;
+}
+if (self.chartInstances) {
+Object.keys(self.chartInstances).forEach(function(ck) {
+try { if (self.chartInstances[ck]) self.chartInstances[ck].destroy(); } catch (eCd) {}
+});
+self.chartInstances = {};
+}
+if (window._rcDevicePollingTimer) {
+clearInterval(window._rcDevicePollingTimer);
+window._rcDevicePollingTimer = null;
+}
+if (window._rcDeviceVisibilityHandler) {
+document.removeEventListener('visibilitychange', window._rcDeviceVisibilityHandler);
+window._rcDeviceVisibilityHandler = null;
+}
+if (window._rcDeviceResizeCleanup) {
+try { window._rcDeviceResizeCleanup(); } catch (eRs) {}
+window._rcDeviceResizeCleanup = null;
+}
+if (window._rcDeviceHostObsCleanup) {
+try { window._rcDeviceHostObsCleanup(); } catch (eHo) {}
+window._rcDeviceHostObsCleanup = null;
+}
+if (window._rcDeviceThemeCleanup) {
+try { window._rcDeviceThemeCleanup(); } catch (eTh) {}
+window._rcDeviceThemeCleanup = null;
+}
+if (window._rcDeviceChildMqlCleanup) {
+try { window._rcDeviceChildMqlCleanup(); } catch (eMq) {}
+window._rcDeviceChildMqlCleanup = null;
+}
+if (window._rcDeviceHeightListenersCleanup) {
+try { window._rcDeviceHeightListenersCleanup(); } catch (eHl) {}
+window._rcDeviceHeightListenersCleanup = null;
+}
+if (window.disconnectPvSelectObservers) {
+try { window.disconnectPvSelectObservers(document); } catch (eSo) {}
+}
+if (typeof purgeDetachedPvPanels === 'function') {
+try { purgeDetachedPvPanels(); } catch (ePv) {}
+}
+if (window.hideRcHelpPortal) {
+try { window.hideRcHelpPortal(); } catch (eHp) {}
+}
+if (window.removeStaleRcBackToParent) {
+try { window.removeStaleRcBackToParent(); } catch (eBk) {}
+}
 while (spaCleanups.length > 0) {
 try { spaCleanups.pop()(); } catch (eCl) {}
 }
@@ -1428,7 +1543,9 @@ try { localStorage.setItem(self.storageKey('acc_' + item.id), el.open ? 'true' :
 });
 } else {
 var onChildPageShow = function(ev) {
-if (!document.getElementById('rcChildPageRoot')) { if (window._rcDeviceChildSpaCleanup) window._rcDeviceChildSpaCleanup(); return; }
+if (!document.getElementById('rcChildPageRoot')) { if (window._rcDeviceChildSpaCleanup) window._rcDeviceChildSpaCleanup();
+if (window._rcDeviceParentSpaCleanup) window._rcDeviceParentSpaCleanup();
+if (window._rcDeviceConfigSpaCleanup) window._rcDeviceConfigSpaCleanup(); return; }
 if (ev && ev.persisted) applyAccordionInitialStates();
 };
 window.addEventListener('pageshow', onChildPageShow);
@@ -1437,7 +1554,10 @@ spaCleanups.push(function() { window.removeEventListener('pageshow', onChildPage
 var previewAcc = document.getElementById('previewAccordion');
 if (previewAcc) {
 previewAcc.addEventListener('toggle', function() {
-if (previewAcc.open) self.renderAllCharts();
+if (previewAcc.open) {
+self.renderAllCharts();
+if (self.fetchLivePoint) self.fetchLivePoint();
+}
 });
 }
 if (self.currentPreset === 'custom') {
@@ -1556,6 +1676,10 @@ var isDark = (resolved === 'dark');
 var gridColor = isDark ? 'rgba(255, 255, 255, 0.08)' : 'rgba(0, 0, 0, 0.06)';
 var tickColor = isDark ? '#94a3b8' : '#6c757d';
 if (typeof Chart !== 'undefined') {
+if (Chart.defaults && Chart.defaults.font) {
+Chart.defaults.font.family = 'Roboto, Helvetica, Arial, sans-serif';
+Chart.defaults.font.size = 12;
+}
 Chart.defaults.color = tickColor;
 Chart.defaults.borderColor = gridColor;
 }
@@ -1934,7 +2058,9 @@ var el = document.getElementById(id);
 if (el) {
 el.addEventListener('change', function() {
 fieldMap[id](el.value);
-if (id === 'zoomPanSelector' && self.enableZoomPan) {
+if (id === 'granularitySelector') {
+self.loadSelectedDateFiles();
+} else if (id === 'zoomPanSelector' && self.enableZoomPan) {
 self.ensureZoomLibsLoaded(function() {
 self.renderAllCharts();
 });

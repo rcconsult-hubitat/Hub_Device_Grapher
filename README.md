@@ -122,7 +122,7 @@ Units are automatically resolved from each device's live state (with automatic `
 - **File Management**:
   - **Export Device Data**: Choose a `From` / `To` date range and export device time-series data to compact **JSON** (JSON Lines) or **CSV**.
   - **Import Device Data**: Upload external `.json` (compact JSON Lines / Columnar Delta v2) or `.csv` files into Hubitat File Manager (merges records by timestamp, overwriting duplicate timestamps with imported entries).
-  - **Backfill Device History from Hubitat**: Non-destructively imports historical events from Hubitat's device database into daily log files with live progress status (`✓ Backfilled X entries (Y days)`).
+  - **Backfill Device History from Hubitat**: Non-destructively imports historical events from Hubitat's device database into daily log files with live progress status (`Backfilled X entries (Y days)`).
   - **Hubitat File Manager**: Direct link to `/hub/fileManager`.
   - **Reset Storage (`Clear All Data`)**: Confirmation-protected deletion of all `rc_device_metrics_*` files and caches.
 

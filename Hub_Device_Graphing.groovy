@@ -9,7 +9,7 @@ import java.util.zip.GZIPOutputStream
 @Field static ConcurrentHashMap<String, List<String>> WRITE_BUFFER = new ConcurrentHashMap<String, List<String>>()
 @Field static ConcurrentHashMap<String, Map> HYBRID_EVENT_WINDOW = new ConcurrentHashMap<String, Map>()
 @Field static ConcurrentHashMap<String, Map> BACKFILL_STATUS = new ConcurrentHashMap<String, Map>()
-@Field static final String STATIC_BUNDLE_VERSION = "s54"
+@Field static final String STATIC_BUNDLE_VERSION = "s59"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -76,8 +76,10 @@ definition(
   category: "Utility",
   iconUrl: "",
   iconX2Url: "",
+  singleInstance: true,
   installOnOpen: true,
-  oauth: true
+  oauth: true,
+  version: "1.3.1"
 )
 
 preferences {
@@ -272,9 +274,38 @@ Boolean doesDeviceActuallySupportAttr(def dev, String attr) {
   return false
 }
 
-Map getDeviceMetadataBundle() {
+String nordicSortKey(def raw) {
+  String s = (raw ?: "").toString().toLowerCase()
+  if (s.indexOf((int) 0x00E6) < 0 && s.indexOf((int) 0x00F8) < 0 && s.indexOf((int) 0x00E5) < 0) return s
+  return s.replace("\u00E6", "\uE001").replace("\u00F8", "\uE002").replace("\u00E5", "\uE003")
+}
+
+Map getDeviceMetadataBundle(Boolean forceDeepCheck = false) {
+  StringBuilder fastSb = new StringBuilder(128)
+  fastSb.append((location?.temperatureScale ?: "C").toString()).append("|")
+  DEVICE_CAPABILITY_CATALOG.each { Map cat ->
+    String inputName = cat.input as String
+    def devList = (settings != null) ? settings[inputName] : null
+    if (devList) {
+      fastSb.append(inputName).append(":")
+      Collection devs = (devList instanceof Collection) ? (Collection) devList : [devList]
+      devs.each { d ->
+        if (d != null && d.id != null) {
+          fastSb.append(d.id).append(",")
+        }
+      }
+      fastSb.append(";")
+    }
+  }
+  String settingsSig = fastSb.toString()
+  long nowTime = now()
+  Map cached = MEMORY_CACHE.get("deviceMetaBundle")
+  if (!forceDeepCheck && cached != null && cached.settingsSig == settingsSig && (nowTime - (cached.time as Long)) < 300000L && cached.data instanceof Map) {
+    return (Map) cached.data
+  }
+
   StringBuilder sigSb = new StringBuilder(128)
-  sigSb.append((location?.temperatureScale ?: "C").toString()).append("|")
+  sigSb.append(settingsSig).append("||")
   DEVICE_CAPABILITY_CATALOG.each { Map cat ->
     String inputName = cat.input as String
     String attrName = cat.attr as String
@@ -295,9 +326,8 @@ Map getDeviceMetadataBundle() {
     }
   }
   String sig = sigSb.toString()
-  long nowTime = now()
-  Map cached = MEMORY_CACHE.get("deviceMetaBundle")
   if (cached != null && cached.sig == sig && (nowTime - (cached.time as Long)) < 600000L && cached.data instanceof Map) {
+    MEMORY_CACHE.put("deviceMetaBundle", [time: nowTime, settingsSig: settingsSig, sig: sig, data: cached.data])
     return (Map) cached.data
   }
 
@@ -315,8 +345,8 @@ Map getDeviceMetadataBundle() {
     if (devList) {
       Collection devs = (devList instanceof Collection) ? (Collection) devList : [devList]
       List sortedDevs = devs.findAll { it != null && it.id != null && doesDeviceActuallySupportAttr(it, attrName) }.sort { a, b ->
-        String na = (a.displayName ?: a.label ?: a.name ?: "").toString().toLowerCase()
-        String nb = (b.displayName ?: b.label ?: b.name ?: "").toString().toLowerCase()
+        String na = nordicSortKey(a.displayName ?: a.label ?: a.name ?: "")
+        String nb = nordicSortKey(b.displayName ?: b.label ?: b.name ?: "")
         na <=> nb ?: (a.id.toString() <=> b.id.toString())
       }
       sortedDevs.each { dev ->
@@ -355,12 +385,24 @@ Map getDeviceMetadataBundle() {
   }
 
   metaList.sort { Map a, Map b ->
-    String la = (a.label ?: "").toString().toLowerCase()
-    String lb = (b.label ?: "").toString().toLowerCase()
+    String la = nordicSortKey(a.label ?: "")
+    String lb = nordicSortKey(b.label ?: "")
     la <=> lb ?: ((a.key ?: "").toString() <=> (b.key ?: "").toString())
   }
+  Set<String> activeInputSet = new LinkedHashSet<String>()
+  List<Map> activeSpecs = new ArrayList<Map>(metaList.size())
   metaList.each { Map m ->
     String k = m.key as String
+    String inName = m.inputName as String
+    if (inName) activeInputSet.add(inName)
+    activeSpecs.add([
+      key      : k,
+      inputName: inName,
+      deviceId : (m.deviceId as String),
+      attr     : (m.attr as String),
+      decimals : (m.decimals != null ? (m.decimals as Integer) : 2),
+      binary   : (m.binary == true)
+    ])
     metricOptions[k] = m.label as String
     unitMap[k] = (m.unit ?: "") as String
     metricMeta[k] = [
@@ -375,42 +417,47 @@ Map getDeviceMetadataBundle() {
 
   Map bundle = [
     metaList     : metaList,
+    activeInputs : new ArrayList<String>(activeInputSet),
+    activeSpecs  : activeSpecs,
     metricOptions: metricOptions,
     unitMap      : unitMap,
     metricMeta   : metricMeta,
     deviceCount  : uniqueDevIds.size()
   ]
-  MEMORY_CACHE.put("deviceMetaBundle", [time: nowTime, sig: sig, data: bundle])
+  MEMORY_CACHE.put("deviceMetaBundle", [time: nowTime, settingsSig: settingsSig, sig: sig, data: bundle])
   return bundle
 }
 
-List<Map> buildActiveDeviceSpecs() {
-  Map bundle = getDeviceMetadataBundle()
-  List<Map> metaList = (List<Map>) bundle.metaList
-  if (metaList == null || metaList.isEmpty()) return []
-
-  Map<String, Object> liveDevsByInputAndId = new HashMap<String, Object>()
-  Map<String, Object> liveDevsById = new HashMap<String, Object>()
-  DEVICE_CAPABILITY_CATALOG.each { Map cat ->
-    String inName = cat.input as String
+Map<String, Object> buildLiveDevicesByIdMap(Map prebuiltBundle = null) {
+  Map bundle = (prebuiltBundle != null) ? prebuiltBundle : getDeviceMetadataBundle()
+  List<String> activeInputs = (bundle?.activeInputs instanceof List) ? (List<String>) bundle.activeInputs : null
+  if (activeInputs == null || activeInputs.isEmpty()) return Collections.emptyMap()
+  int expectedDevs = Math.max(((bundle?.deviceCount ?: 4) as Integer) * 2, 8)
+  Map<String, Object> liveDevsById = new HashMap<String, Object>(expectedDevs)
+  activeInputs.each { String inName ->
     def devList = (settings != null) ? settings[inName] : null
     if (devList) {
       Collection devs = (devList instanceof Collection) ? (Collection) devList : [devList]
       devs.each { d ->
         if (d != null && d.id != null) {
-          String did = d.id.toString()
-          liveDevsByInputAndId.put("${inName}::${did}", d)
-          liveDevsById.put(did, d)
+          liveDevsById.putIfAbsent(d.id.toString(), d)
         }
       }
     }
   }
+  return liveDevsById
+}
 
-  List<Map> specs = new ArrayList<Map>(metaList.size())
-  metaList.each { Map meta ->
-    String did = meta.deviceId as String
-    String inName = meta.inputName as String
-    def devObj = liveDevsByInputAndId.get("${inName}::${did}") ?: liveDevsById.get(did)
+List<Map> buildActiveDeviceSpecs(Map prebuiltBundle = null) {
+  Map bundle = (prebuiltBundle != null) ? prebuiltBundle : getDeviceMetadataBundle()
+  List<Map> baseSpecs = (bundle?.activeSpecs instanceof List) ? (List<Map>) bundle.activeSpecs : (List<Map>) bundle?.metaList
+  if (baseSpecs == null || baseSpecs.isEmpty()) return []
+  Map<String, Object> liveDevsById = buildLiveDevicesByIdMap(bundle)
+  if (liveDevsById.isEmpty()) return []
+
+  List<Map> specs = new ArrayList<Map>(baseSpecs.size())
+  baseSpecs.each { Map meta ->
+    def devObj = liveDevsById.get(meta.deviceId as String)
     if (devObj != null) {
       Map spec = new LinkedHashMap(meta)
       spec.dev = devObj
@@ -458,8 +505,12 @@ String getCachedStaticString(String cacheKey, Closure<String> generator) {
 }
 
 Boolean isStaticCacheWarm() {
-  return MEMORY_CACHE.containsKey("parentDashboardBundleJs_${STATIC_BUNDLE_VERSION}") &&
-         MEMORY_CACHE.containsKey("configPageBundleJs_${STATIC_BUNDLE_VERSION}")
+  return MEMORY_CACHE.containsKey("criticalAntiFoucCss_${STATIC_BUNDLE_VERSION}") &&
+         MEMORY_CACHE.containsKey("parentDashboardBundleJs_${STATIC_BUNDLE_VERSION}") &&
+         MEMORY_CACHE.containsKey("configPageBundleJs_${STATIC_BUNDLE_VERSION}") &&
+         MEMORY_CACHE.containsKey("combinedParentCssBlock_${STATIC_BUNDLE_VERSION}") &&
+         MEMORY_CACHE.containsKey("configPageCssBlock_${STATIC_BUNDLE_VERSION}") &&
+         MEMORY_CACHE.containsKey("staticBottomAccordionsAndModalHtml_${STATIC_BUNDLE_VERSION}")
 }
 
 void scheduleStaticPrewarm(int delaySec = 1) {
@@ -479,6 +530,7 @@ void ensureStaticPrewarmScheduled(int delaySec = 1) {
 
 void prewarmStaticCaches() {
   try {
+    getCriticalAntiFoucCss()
     getAppTopbarHtml()
     getCombinedParentCssBlock()
     getSharedJsPrelude()
@@ -572,12 +624,63 @@ void cacheHistoricalDayText(String dateStr, String content) {
 }
 
 String getCriticalAntiFoucCss() {
-  return """:root,[data-theme="light"],[data-hubitat-theme="light"]{--bg-primary:var(--surface-card,#ffffff);--surface-overlay-fb:var(--surface-overlay,var(--surface-card,#ffffff));--text-primary:var(--text-color,#212529);--text-secondary:var(--text-color-secondary,#6c757d);--border-color:var(--surface-border,#dee2e6)}[data-theme="dark"],[data-hubitat-theme="dark"]{--bg-primary:var(--surface-card,#1e1e24);--surface-overlay-fb:var(--surface-overlay,var(--surface-card,#1e1e24));--text-primary:var(--text-color,#dedede);--text-secondary:var(--text-color-secondary,#9ca3af);--border-color:var(--surface-border,#383842)}.mdl-card{min-height:unset!important;height:auto!important;background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;margin:0!important;width:100%!important;max-width:100%!important;overflow:visible!important}.mdl-card__supporting-text,.mdl-grid:not(.rc-config-section-card){padding:0!important;margin:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}.page-content,.content,.mdl-layout__content{padding-top:0!important;margin-top:0!important}.mdl-cell,[class*="mdl-cell--"]{padding-left:0!important;padding-right:0!important;margin:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}.native-config-hidden,a[href*="configPage"]:not(#topGearConfigBtn):not(#openConfigPageBtn),button[name*="toConfigPage"],button[name*="configPage"]:not(#topGearConfigBtn):not(#openConfigPageBtn),input[name*="toConfigPage"],.mdl-cell:has(a[href*="configPage"]:not(#topGearConfigBtn):not(#openConfigPageBtn)):not(:has(#dataCollectionProxyCard)),.mdl-cell:has([name*="toConfigPage"]):not(:has(#dataCollectionProxyCard)){display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important}.rc-help-popup{visibility:hidden;opacity:0;pointer-events:none;position:absolute}.rc-modal-overlay:not(.rc-modal-open){display:none!important}div.capability,.rc-config-section-card :is(div.capability,.mdl-cell.capability){position:fixed!important;left:-9999px!important;top:-9999px!important;width:320px!important;height:24px!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}"""
+  return getCachedStaticString("criticalAntiFoucCss") {
+    ''':root,[data-theme="light"],[data-hubitat-theme="light"]{--bg-primary:var(--surface-card,#ffffff);--surface-overlay-fb:var(--surface-overlay,var(--surface-card,#ffffff));--text-primary:var(--text-color,#212529);--text-secondary:var(--text-color-secondary,#6c757d);--border-color:var(--surface-border,#dee2e6);--th-sticky-bg:#f8f9fa;--th-sticky-hover-bg:#eef0f4;--th-sticky-sorted-bg:color-mix(in srgb,var(--primary-color,#3f51b5) 12%,#ffffff)}[data-theme="dark"],[data-hubitat-theme="dark"]{--bg-primary:var(--surface-card,#1e1e24);--surface-overlay-fb:var(--surface-overlay,var(--surface-card,#1e1e24));--text-primary:var(--text-color,#dedede);--text-secondary:var(--text-color-secondary,#9ca3af);--border-color:var(--surface-border,#383842);--th-sticky-bg:#26262e;--th-sticky-hover-bg:#2f2f3a;--th-sticky-sorted-bg:color-mix(in srgb,var(--primary-color,#818cf8) 20%,#1e1e24)}.mdl-card{min-height:unset!important;height:auto!important;background:transparent!important;border:none!important;box-shadow:none!important;padding:0!important;margin:0!important;width:100%!important;max-width:100%!important;overflow:visible!important}.mdl-card__supporting-text,.mdl-grid:not(.rc-config-section-card){padding:0!important;margin:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}.page-content,.content,.mdl-layout__content{padding-top:0!important;margin-top:0!important}.mdl-cell,[class*="mdl-cell--"]{padding-left:0!important;padding-right:0!important;margin:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}div[style*="pre-wrap"]{white-space:normal!important}.native-config-hidden,a[href*="configPage"]:not(#topGearConfigBtn):not(#openConfigPageBtn),button[name*="toConfigPage"],button[name*="configPage"]:not(#topGearConfigBtn):not(#openConfigPageBtn),input[name*="toConfigPage"],.mdl-cell:has(a[href*="configPage"]:not(#topGearConfigBtn):not(#openConfigPageBtn)):not(:has(#dataCollectionProxyCard)),.mdl-cell:has([name*="toConfigPage"]):not(:has(#dataCollectionProxyCard)){display:none!important;visibility:hidden!important;height:0!important;margin:0!important;padding:0!important}.rc-help-popup{visibility:hidden;opacity:0;pointer-events:none;position:absolute}.rc-modal-overlay:not(.rc-modal-open){display:none!important}div.capability,.mdl-cell.capability,.rc-config-section-card :is(div.capability,.mdl-cell.capability){position:fixed!important;left:-9999px!important;top:-9999px!important;width:320px!important;height:24px!important;margin:0!important;padding:0!important;overflow:hidden!important;opacity:0!important;pointer-events:none!important;z-index:-1!important}'''
+  }
 }
 
 Boolean hasCachedChildViewsSummary() {
   Map cached = MEMORY_CACHE.get("childViewsSummary")
   return (cached?.data instanceof Map) || (state.childViewsSummary instanceof Map)
+}
+
+Map buildSlimChildViewSummaryEntry(Long childId, String fallbackLabel, Map cfg) {
+  Map src = cfg ?: [:]
+  List<String> activeMetrics = []
+  if (src.metrics instanceof Collection) {
+    ((Collection) src.metrics).each { m ->
+      String ms = (m != null) ? m.toString().trim() : ""
+      if (ms && !activeMetrics.contains(ms)) activeMetrics.add(ms)
+    }
+  } else if (src.metrics != null) {
+    src.metrics.toString().split(",").each { String tok ->
+      String ms = tok.trim()
+      if (ms && !activeMetrics.contains(ms)) activeMetrics.add(ms)
+    }
+  }
+  Map<String, String> activeLabels = [:]
+  if (src.labels instanceof Map && !activeMetrics.isEmpty()) {
+    Map rawLabels = (Map) src.labels
+    activeMetrics.each { String mk ->
+      def lv = rawLabels[mk]
+      if (lv != null) {
+        String ls = lv.toString().trim()
+        if (ls) activeLabels[mk] = ls
+      }
+    }
+  }
+  Map entry = new LinkedHashMap()
+  entry.id = childId
+  entry.label = (fallbackLabel ?: src.label ?: "Graph #${childId}").toString()
+  entry.installCommitted = (src.installCommitted == true)
+  entry.metrics = activeMetrics
+  if (!activeLabels.isEmpty()) entry.labels = activeLabels
+  entry.preset = (src.preset ?: "month").toString()
+  if (entry.preset == "custom") {
+    entry.fromDate = (src.fromDate ?: "").toString()
+    entry.toDate = (src.toDate ?: "").toString()
+  }
+  entry.granularity = (src.granularity ?: "60").toString()
+  entry.smoothing = (src.smoothing ?: "off").toString()
+  entry.cols = (src.cols ?: "1").toString()
+  entry.height = (src.height ?: "320px").toString()
+  entry.yScale = (src.yScale ?: "adjusted").toString()
+  entry.theme = (src.theme ?: "auto").toString()
+  entry.showTitles = (src.showTitles != null ? src.showTitles : "true").toString()
+  entry.showStats = (src.showStats != null ? src.showStats : "true").toString()
+  entry.syncScrub = (src.syncScrub != null ? src.syncScrub : "true").toString()
+  entry.zoom = (src.zoom != null ? src.zoom : "false").toString()
+  return entry
 }
 
 Map getChildViewsSummaryMap(Boolean forceRefresh = false) {
@@ -596,10 +699,8 @@ Map getChildViewsSummaryMap(Boolean forceRefresh = false) {
   try {
     getChildApps()?.each { child ->
       Map cfg = child.getEffectiveConfig() ?: [:]
-      Map entry = new LinkedHashMap(cfg)
-      entry.id = child.id
-      entry.label = child.label ?: "Graph #${child.id}"
-      result[child.id.toString()] = entry
+      Long cid = child.id as Long
+      result[cid.toString()] = buildSlimChildViewSummaryEntry(cid, (child.label ?: cfg.label ?: "Graph #${cid}").toString(), cfg)
     }
     state.childViewsSummary = result
     MEMORY_CACHE.put("childViewsSummary", [time: now(), data: result])
@@ -613,9 +714,7 @@ void updateCachedChildViewEntry(Long childId, Map cfg) {
   if (childId == null || cfg == null) return
   String idStr = childId.toString()
   Map summary = new LinkedHashMap(getChildViewsSummaryMap(false) ?: [:])
-  Map entry = new LinkedHashMap(cfg)
-  entry.id = childId
-  entry.label = (cfg.label ?: "Graph #${childId}").toString()
+  Map entry = buildSlimChildViewSummaryEntry(childId, (cfg.label ?: "Graph #${childId}").toString(), cfg)
   if (summary[idStr] == entry) {
     return
   }
@@ -624,8 +723,12 @@ void updateCachedChildViewEntry(Long childId, Map cfg) {
   MEMORY_CACHE.put("childViewsSummary", [time: now(), data: summary])
 }
 
+Boolean isParentUninstalling() {
+  return state?.parentUninstalling == true
+}
+
 void removeCachedChildViewEntry(Long childId) {
-  if (childId == null) return
+  if (childId == null || isParentUninstalling()) return
   Map summary = new LinkedHashMap(getChildViewsSummaryMap(false) ?: [:])
   summary.remove(childId.toString())
   state.childViewsSummary = summary
@@ -641,23 +744,21 @@ Map reconcileChildViewsSummary() {
     Set<String> liveIds = new HashSet<String>()
     children.each { child ->
       if (child?.id != null) {
-        String idStr = child.id.toString()
+        Long cid = child.id as Long
+        String idStr = cid.toString()
         liveIds.add(idStr)
-        Map existing = (cachedMap[idStr] instanceof Map) ? new LinkedHashMap(cachedMap[idStr] as Map) : null
+        Map existing = (cachedMap[idStr] instanceof Map) ? (Map) cachedMap[idStr] : null
         if (existing != null) {
-          String liveLabel = child.label ?: (existing.label ?: "Graph #${child.id}").toString()
-          if (existing.label != liveLabel) {
-            existing.label = liveLabel
+          String liveLabel = child.label ?: (existing.label ?: "Graph #${cid}").toString()
+          Boolean wasBloated = existing.containsKey("metricOrder") || existing.containsKey("colors")
+          Map slimmed = buildSlimChildViewSummaryEntry(cid, liveLabel, existing)
+          if (wasBloated || existing != slimmed) {
             changed = true
           }
-          existing.id = child.id
-          reconciled[idStr] = existing
+          reconciled[idStr] = slimmed
         } else {
           Map cfg = child.getEffectiveConfig() ?: [:]
-          Map entry = new LinkedHashMap(cfg)
-          entry.id = child.id
-          entry.label = child.label ?: "Graph #${child.id}"
-          reconciled[idStr] = entry
+          reconciled[idStr] = buildSlimChildViewSummaryEntry(cid, (child.label ?: cfg.label ?: "Graph #${cid}").toString(), cfg)
           changed = true
         }
       }
@@ -680,6 +781,13 @@ String getCombinedParentCssBlock() {
   return getCachedStaticString("combinedParentCssBlock") {
     getSharedCssBlock() + "\n" + getParentAppCssBlock()
   }
+}
+
+Map getChildSharedJsBlocks() {
+  return [
+    jsPrelude    : getSharedJsPrelude(),
+    dataAndLiveJs: getSharedDataAndLiveJs()
+  ]
 }
 
 Map getSubAppBootstrapData(Long childId = null, Map cfg = null) {
@@ -711,6 +819,47 @@ Map getSubAppBootstrapData(Long childId = null, Map cfg = null) {
     cssBlock               : getCombinedParentCssBlock(),
     jsPrelude              : getSharedJsPrelude(),
     dataAndLiveJs          : getSharedDataAndLiveJs()
+  ]
+}
+
+Map getSubAppStandaloneBootstrapData() {
+  long nowTs = now()
+  int dataRev = getDataRevision()
+  Map cachedDatesEntry = MEMORY_CACHE.get("standaloneDatesSnap")
+  List<String> fileList
+  List<String> availDates
+  if (cachedDatesEntry != null && cachedDatesEntry.rev == dataRev && (nowTs - ((cachedDatesEntry.time ?: 0L) as Long)) < 30000L && cachedDatesEntry.files instanceof List && cachedDatesEntry.dates instanceof List) {
+    fileList = (List<String>) cachedDatesEntry.files
+    availDates = (List<String>) cachedDatesEntry.dates
+  } else {
+    fileList = getActualHubFiles()
+    availDates = getStoredDates(false, fileList)
+    MEMORY_CACHE.put("standaloneDatesSnap", [time: nowTs, rev: dataRev, files: fileList, dates: availDates])
+  }
+  Map cachedLiveEntry = MEMORY_CACHE.get("standaloneLiveSnap")
+  Map liveSnap
+  if (cachedLiveEntry != null && (nowTs - ((cachedLiveEntry.time ?: 0L) as Long)) < 10000L && cachedLiveEntry.data instanceof Map) {
+    liveSnap = (Map) cachedLiveEntry.data
+  } else {
+    liveSnap = fetchCurrentMetricValues(false)
+    MEMORY_CACHE.put("standaloneLiveSnap", [time: nowTs, data: liveSnap])
+  }
+  Map metaBundle = getDeviceMetadataBundle()
+  return [
+    parentId          : app.id.toString(),
+    dataRevision      : dataRev,
+    staticVersion     : STATIC_BUNDLE_VERSION,
+    hubTimeZone       : ((location.timeZone ?: TimeZone.getDefault()).ID ?: "UTC").toString().replace("'", ""),
+    hubTimeFormat     : getHubTimeFormat(),
+    metricOptions     : (metaBundle.metricOptions instanceof Map) ? (Map) metaBundle.metricOptions : [:],
+    metricUnits       : (metaBundle.unitMap instanceof Map) ? (Map) metaBundle.unitMap : [:],
+    metricMeta        : (metaBundle.metricMeta instanceof Map) ? (Map) metaBundle.metricMeta : [:],
+    fileList          : fileList,
+    availableDates    : availDates,
+    liveMetrics       : liveSnap,
+    pendingLines      : getBufferedLinesForToday(),
+    collectionDisabled: isAppDisabled(),
+    criticalCss       : getCriticalAntiFoucCss()
   ]
 }
 
@@ -759,12 +908,27 @@ void updated() {
 
 void uninstalled() {
   debugLog("uninstalled() called.")
+  try { state.parentUninstalling = true } catch (Exception e) { debugLog("Uninstall flag note: ${e.message ?: e.class.simpleName}") }
+  try { unschedule() } catch (Exception e) { debugLog("Uninstall unschedule note: ${e.message ?: e.class.simpleName}") }
+  try { unsubscribe() } catch (Exception e) { debugLog("Uninstall unsubscribe note: ${e.message ?: e.class.simpleName}") }
+  try { flushWriteBuffer() } catch (Exception e) { debugLog("Uninstall flushWriteBuffer note: ${e.message ?: e.class.simpleName}") }
+  try { removeAllInUseGlobalVar() } catch (Exception e) { debugLog("Uninstall globalVar note: ${e.message ?: e.class.simpleName}") }
+  try {
+    new ArrayList(getChildApps() ?: []).each { def ch ->
+      if (ch?.id != null) deleteChildApp(ch.id as Long)
+    }
+  } catch (Exception e) { debugLog("Uninstall childApps note: ${e.message ?: e.class.simpleName}") }
+  try {
+    new ArrayList(getChildDevices() ?: []).each { def dev ->
+      if (dev?.deviceNetworkId) deleteChildDevice(dev.deviceNetworkId.toString())
+    }
+  } catch (Exception e) { debugLog("Uninstall childDevices note: ${e.message ?: e.class.simpleName}") }
   unschedule()
-  unsubscribe()
   MEMORY_CACHE.clear()
   WRITE_BUFFER.clear()
   HYBRID_EVENT_WINDOW.clear()
-  BACKFILL_STATUS.remove((app?.id ?: 0).toString())
+  BACKFILL_STATUS.clear()
+  try { state.clear() } catch (Exception e) { debugLog("Uninstall state note: ${e.message ?: e.class.simpleName}") }
 }
 
 void initialize() {
@@ -984,18 +1148,19 @@ Map<Long, Object> resolveDevicesForProbe(Collection<Long> targetIds) {
 def handleApiProbeDevices() {
   if (!isConstantTimeTokenValid(params.access_token as String)) {
     warnLog("Rejected unauthorized request to /api/probeDevices.")
-    return render(status: 401, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false, error: "Unauthorized"]))
+    return render(status: 401, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false, error: "Unauthorized"]))
+  }
+  def reqJson = null
+  try { reqJson = request.JSON } catch (Exception ignored) {}
+  String edKey = (params.editor_key ?: (reqJson instanceof Map ? reqJson.editor_key : null)) as String
+  if (!isParentEditorKeyValid(edKey)) {
+    warnLog("Rejected forbidden request to /api/probeDevices (invalid or missing editor_key).")
+    return render(status: 403, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false, error: "Forbidden"]))
   }
   try {
-    def reqJson = request.JSON
-    String edKey = (params.editor_key ?: (reqJson instanceof Map ? reqJson.editor_key : null)) as String
-    if (!isParentEditorKeyValid(edKey)) {
-      warnLog("Rejected forbidden request to /api/probeDevices (invalid or missing editor_key).")
-      return render(status: 403, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false, error: "Forbidden"]))
-    }
     def rawCandidates = (reqJson instanceof Map) ? reqJson.candidates : null
     if (!(rawCandidates instanceof Collection)) {
-      return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+      return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
         success: true, supportedByInput: [:], roomsById: [:], filteredOutCount: 0
       ]))
     }
@@ -1088,7 +1253,7 @@ def handleApiProbeDevices() {
     if (filteredOutCount > 0) {
       debugLog("Filtered out ${filteredOutCount} wrongfully-declared device capability entries during configPage probe.")
     }
-    return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+    return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
       success         : true,
       supportedByInput: supportedByInput,
       roomsById       : roomsById,
@@ -1096,16 +1261,16 @@ def handleApiProbeDevices() {
     ]))
   } catch (Exception e) {
     errorLog("handleApiProbeDevices error: ${e.message}")
-    return render(status: 500, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false]))
+    return render(status: 500, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false]))
   }
 }
 
 def handleApiListViews() {
   if (!isConstantTimeTokenValid(params.access_token as String)) {
     warnLog("Rejected unauthorized request to /api/views/list.")
-    return render(status: 401, text: "Unauthorized")
+    return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
   }
-  return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+  return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
     success: true,
     savedViews: reconcileChildViewsSummary()
   ]))
@@ -1114,13 +1279,14 @@ def handleApiListViews() {
 def handleApiSaveView() {
   if (!isConstantTimeTokenValid(params.access_token as String)) {
     warnLog("Rejected unauthorized request to /api/views/save.")
-    return render(status: 401, text: "Unauthorized")
+    return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
   }
-  def reqData = request.JSON
+  def reqData = null
+  try { reqData = request.JSON } catch (Exception ignored) {}
   String edKey = (params.editor_key ?: (reqData instanceof Map ? reqData.editor_key : null)) as String
   if (!isParentEditorKeyValid(edKey)) {
     warnLog("Rejected forbidden request to /api/views/save (invalid or missing editor_key).")
-    return render(status: 403, contentType: "application/json", data: '{"success":false,"error":"Forbidden"}')
+    return render(status: 403, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Forbidden"}')
   }
   try {
     if (state.nextViewId == null) state.nextViewId = 1
@@ -1132,14 +1298,14 @@ def handleApiSaveView() {
     updateCachedChildViewEntry(childApp.id as Long, viewConfig)
 
     debugLog("Created Child Sub-App '${viewConfig.label}' with Hubitat App ID #${childApp.id}")
-    return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+    return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
       success: true,
       id: childApp.id,
       savedViews: getChildViewsSummaryMap(false)
     ]))
   } catch (Exception e) {
     errorLog("handleApiSaveView exception: ${e.message}")
-    return render(status: 400, contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+    return render(status: 400, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
       success: false,
       error: "Failed to create Graph. Please verify 'Hub Device Graphing Graph' is installed and OAuth-enabled in Apps Code."
     ]))
@@ -1149,13 +1315,14 @@ def handleApiSaveView() {
 def handleApiDeleteView() {
   if (!isConstantTimeTokenValid(params.access_token as String)) {
     warnLog("Rejected unauthorized request to /api/views/delete.")
-    return render(status: 401, text: "Unauthorized")
+    return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
   }
-  def reqData = request.JSON
+  def reqData = null
+  try { reqData = request.JSON } catch (Exception ignored) {}
   String edKey = (params.editor_key ?: (reqData instanceof Map ? reqData.editor_key : null)) as String
   if (!isParentEditorKeyValid(edKey)) {
     warnLog("Rejected forbidden request to /api/views/delete (invalid or missing editor_key).")
-    return render(status: 403, contentType: "application/json", data: '{"success":false,"error":"Forbidden"}')
+    return render(status: 403, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Forbidden"}')
   }
   try {
     String viewIdStr = (reqData?.id ?: params.id ?: "").toString().trim()
@@ -1168,26 +1335,28 @@ def handleApiDeleteView() {
         debugLog("Deleted Child Sub-App ID #${childAppId}")
       }
     }
-    return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+    return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
       success: true,
       savedViews: getChildViewsSummaryMap(false)
     ]))
   } catch (Exception e) {
     errorLog("handleApiDeleteView exception: ${e.message}")
-    return render(status: 400, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false]))
+    return render(status: 400, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false]))
   }
 }
 
 def handleApiToggleEnabled() {
   if (!isConstantTimeTokenValid(params.access_token as String)) {
     warnLog("Rejected unauthorized request to /api/toggleEnabled.")
-    return render(status: 401, contentType: "application/json", data: '{"success":false,"error":"Unauthorized"}')
+    return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
   }
-  Map reqData = (request.JSON instanceof Map) ? (Map) request.JSON : [:]
+  def rawJson = null
+  try { rawJson = request.JSON } catch (Exception ignored) {}
+  Map reqData = (rawJson instanceof Map) ? (Map) rawJson : [:]
   String edKey = (params.editor_key ?: reqData?.editor_key) as String
   if (!isParentEditorKeyValid(edKey)) {
     warnLog("Rejected forbidden request to /api/toggleEnabled (invalid or missing editor_key).")
-    return render(status: 403, contentType: "application/json", data: '{"success":false,"error":"Forbidden"}')
+    return render(status: 403, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Forbidden"}')
   }
   try {
     Boolean hubDisabled = (app.hasProperty("disabled") && app.disabled == true)
@@ -1214,7 +1383,7 @@ def handleApiToggleEnabled() {
       runIn(1, "takeMeasurement")
       log.info("[Hub Device Graphing #${app.id}] Data collection enabled (via UI).")
     }
-    return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson([
+    return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
       success    : true,
       enabled    : effectiveEnabled,
       paused     : !effectiveEnabled,
@@ -1222,7 +1391,7 @@ def handleApiToggleEnabled() {
     ]))
   } catch (Exception e) {
     errorLog("handleApiToggleEnabled exception: ${e.message}")
-    return render(status: 400, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false, error: "Failed to toggle data collection."]))
+    return render(status: 400, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false, error: "Failed to toggle data collection."]))
   }
 }
 
@@ -1243,36 +1412,59 @@ def readLatestDeviceAttrValue(def dev, String attr, Boolean skipCache = false) {
   return null
 }
 
-Map fetchCurrentMetricValues(Boolean forceLiveRead = false) {
-  Map metrics = [epoch: 0L]
-
+Map fetchCurrentMetricValues(Boolean refreshFromDeviceCache = false) {
+  long nowTime = now()
   Map cachedLatest = MEMORY_CACHE.get("latestMetrics")
+  if (refreshFromDeviceCache && cachedLatest != null && (cachedLatest.time instanceof Number) && (nowTime - (cachedLatest.time as Long)) < 5000L && cachedLatest.data instanceof Map) {
+    return new LinkedHashMap((Map) cachedLatest.data)
+  }
+
+  Map metrics = new LinkedHashMap()
+  metrics.epoch = 0L
   if (cachedLatest?.data instanceof Map) {
     metrics.putAll((Map) cachedLatest.data)
   } else if (state.latestMetrics instanceof Map) {
     metrics.putAll((Map) state.latestMetrics)
-    MEMORY_CACHE.put("latestMetrics", [time: now(), data: new LinkedHashMap(state.latestMetrics as Map)])
+    MEMORY_CACHE.put("latestMetrics", [time: nowTime, data: new LinkedHashMap(state.latestMetrics as Map)])
   }
 
-  List<Map> specs = buildActiveDeviceSpecs()
-  specs.each { Map spec ->
+  Map bundle = getDeviceMetadataBundle()
+  List<Map> baseSpecs = (bundle?.activeSpecs instanceof List) ? (List<Map>) bundle.activeSpecs : []
+  if (baseSpecs.isEmpty()) {
+    return metrics
+  }
+  Boolean needsDeviceLookup = refreshFromDeviceCache || baseSpecs.any { Map s -> metrics[s.key as String] == null }
+  if (!needsDeviceLookup) {
+    return metrics
+  }
+
+  Map<String, Object> devById = buildLiveDevicesByIdMap(bundle)
+  Boolean updatedAny = false
+  baseSpecs.each { Map spec ->
     String key = spec.key as String
-    if (!forceLiveRead && metrics[key] != null) {
+    if (!refreshFromDeviceCache && metrics[key] != null) {
       return
     }
+    def devObj = devById.get(spec.deviceId as String)
+    if (devObj == null) return
     String attr = spec.attr as String
     int dec = (spec.decimals != null ? (spec.decimals as Integer) : 2)
     try {
-      def rawCur = readLatestDeviceAttrValue(spec.dev, attr, forceLiveRead)
+      def rawCur = readLatestDeviceAttrValue(devObj, attr, false)
       Number curVal = compactDeviceValOrNull(attr, rawCur, dec)
       if (curVal != null) {
         metrics[key] = curVal
+        updatedAny = true
       }
     } catch (Exception ignored) {}
   }
 
-  if (!metrics.epoch && specs.size() > 0) {
-    metrics.epoch = now()
+  if (refreshFromDeviceCache || (!metrics.epoch && baseSpecs.size() > 0)) {
+    metrics.epoch = nowTime
+    updatedAny = true
+  }
+  if (updatedAny) {
+    MEMORY_CACHE.put("latestMetrics", [time: nowTime, data: new LinkedHashMap(metrics)])
   }
 
   return metrics
@@ -1297,12 +1489,19 @@ List<String> getRecentFlushedLinesSince(long sinceEpoch) {
           MEMORY_CACHE.put("activeDayFileBytes", [fileName: rawName, bytes: rawBytes])
           content = new String(rawBytes, "UTF-8")
         }
-      } catch (Exception ignored) {}
+      } catch (java.nio.file.NoSuchFileException ignored) {
+      } catch (Exception dlEx) {
+        if (!(dlEx.message?.contains("NoSuchFileException"))) {
+          warnLog("getRecentFlushedLinesSince failed reading ${rawName}: ${dlEx.message}")
+        }
+      }
     }
     if (content) {
-      List<String> lines = content.readLines()
-      for (int i = lines.size() - 1; i >= 0; i--) {
-        String l = lines[i].trim()
+      int endIdx = content.length()
+      while (endIdx > 0) {
+        int nlIdx = content.lastIndexOf(10, endIdx - 1)
+        String l = content.substring(nlIdx + 1, endIdx).trim()
+        endIdx = nlIdx
         if (!l) continue
         if (l.startsWith('{"e":')) {
           int pos = 5
@@ -1321,7 +1520,9 @@ List<String> getRecentFlushedLinesSince(long sinceEpoch) {
         }
       }
     }
-  } catch (Exception ignored) {}
+  } catch (Exception e) {
+    debugLog("getRecentFlushedLinesSince error: ${e.message}")
+  }
   return recent
 }
 
@@ -1343,9 +1544,9 @@ Map getLiveEndpointPayload(def rawSince = null) {
 def handleApiLive() {
   if (!isConstantTimeTokenValid(params.access_token as String)) {
     warnLog("Rejected unauthorized request to /api/live.")
-    return render(status: 401, contentType: "application/json", data: groovy.json.JsonOutput.toJson([success: false, error: "Unauthorized"]))
+    return render(status: 401, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([success: false, error: "Unauthorized"]))
   }
-  return render(contentType: "application/json", data: groovy.json.JsonOutput.toJson(getLiveEndpointPayload(params.since)))
+  return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson(getLiveEndpointPayload(params.since)))
 }
 
 synchronized Map consumeHybridWindowEvent(String key) {
@@ -1354,15 +1555,22 @@ synchronized Map consumeHybridWindowEvent(String key) {
 
 void takeMeasurement() {
   ensureStaticPrewarmScheduled(2)
+  Map bundle = getDeviceMetadataBundle()
+  Map<String, String> activeOpts = (bundle?.metricOptions instanceof Map) ? (Map<String, String>) bundle.metricOptions : [:]
   if (isAppDisabled()) {
-    ensureDeviceSubscriptionsSynced()
+    ensureDeviceSubscriptionsSynced(activeOpts)
     return
   }
-  ensureDeviceSubscriptionsSynced()
+  ensureDeviceSubscriptionsSynced(activeOpts)
 
-  List<Map> specs = buildActiveDeviceSpecs()
-  if (specs.isEmpty()) {
+  List<Map> baseSpecs = (bundle?.activeSpecs instanceof List) ? (List<Map>) bundle.activeSpecs : []
+  if (baseSpecs.isEmpty()) {
     debugLog("takeMeasurement skipped: No devices configured yet.")
+    return
+  }
+  Map<String, Object> devById = buildLiveDevicesByIdMap(bundle)
+  if (devById.isEmpty()) {
+    debugLog("takeMeasurement skipped: No active devices resolved.")
     return
   }
 
@@ -1386,7 +1594,9 @@ void takeMeasurement() {
     int recordedCount = 0
     int hybridCount = 0
 
-    specs.each { Map spec ->
+    baseSpecs.each { Map spec ->
+      def devObj = devById.get(spec.deviceId as String)
+      if (devObj == null) return
       String key = spec.key as String
       String attr = spec.attr as String
       Boolean isBin = (spec.binary == true) || isBinaryAttr(attr)
@@ -1410,10 +1620,11 @@ void takeMeasurement() {
         chosenVal = compactDeviceValOrNull(attr, chosenD, dec)
       } else {
         try {
-          def rawCur = readLatestDeviceAttrValue(spec.dev, attr, true)
+          def rawCur = readLatestDeviceAttrValue(devObj, attr, false)
           chosenVal = compactDeviceValOrNull(attr, rawCur, dec)
         } catch (Exception readEx) {
-          debugLog("takeMeasurement: Failed reading '${attr}' on device '${key}': ${readEx.message}")
+          String dName = (devObj?.displayName ?: devObj?.label ?: devObj?.name ?: "Device").toString().trim()
+          debugLog("takeMeasurement: Failed reading '${attr}' on device '${dName}' (#${devObj?.id}, stream='${key}'): ${readEx.message}")
         }
       }
 

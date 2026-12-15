@@ -2,6 +2,12 @@
 
 All notable user-facing changes to **Hub Device Graphing** (`rcHubDeviceGraph`) are documented in this file.
 
+## [1.3.1] - 2026-12-15
+
+- **Lower Hub Polling Overhead**: Optimized 1-minute live device sampling and metadata caching to scan only active capability groups, reducing CPU work on hubs with large device pools.
+- **Hubitat UI2 Alignment & Pre-Paint Dark Theme Embeds**: Standardized UI2 typography (`Roboto`), control heights, non-truncating metadata pills, Chart.js axis/legend fonts, and pre-paint `auto` dark-theme boot on standalone **Fullscreen** and **SVG** dashboard embeds.
+- **Nordic Alphabetical Sorting (`A–Z, æ, ø, å`) & SPA Cleanup**: Alphabetized editor dropdowns and device/type/room selectors with Nordic locale sorting, added explicit UTF-8 charset headers across all API responses, and improved parent/child in-app navigation cleanup.
+
 ## [1.3.0] - 2026-12-10
 
 - **Faster Multi-Month Graph Loading & Instant Repeat Opens**: Multi-week and multi-month graphs now load and redraw dramatically faster with progressive chart rendering, local browser day caching, and live incremental updates without re-downloading full daily history.
