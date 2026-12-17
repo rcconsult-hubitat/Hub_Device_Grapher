@@ -9,7 +9,7 @@ import java.util.zip.GZIPOutputStream
 @Field static ConcurrentHashMap<String, List<String>> WRITE_BUFFER = new ConcurrentHashMap<String, List<String>>()
 @Field static ConcurrentHashMap<String, Map> HYBRID_EVENT_WINDOW = new ConcurrentHashMap<String, Map>()
 @Field static ConcurrentHashMap<String, Map> BACKFILL_STATUS = new ConcurrentHashMap<String, Map>()
-@Field static final String STATIC_BUNDLE_VERSION = "s59"
+@Field static final String STATIC_BUNDLE_VERSION = "s63"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -232,46 +232,81 @@ String extractAttrFromMetricKey(String key) {
 
 String resolveDeviceUnit(def dev, String attr, String fallbackUnit) {
   if (isBinaryAttr(attr)) return ""
+  String devIdStr = (dev?.id != null) ? dev.id.toString() : ""
+  String hubScale = (location?.temperatureScale ?: "C").toString().trim().toUpperCase()
+  String unitCacheKey = devIdStr ? "attrUnit_${devIdStr}_${attr}_${hubScale}" : ""
+  if (unitCacheKey) {
+    Map cachedU = MEMORY_CACHE.get(unitCacheKey)
+    if (cachedU != null && cachedU.data instanceof String && (now() - ((cachedU.time ?: 0L) as Long)) < 3600000L) {
+      return (String) cachedU.data
+    }
+  }
+  String resolved = fallbackUnit ?: ""
   try {
     String rawUnit = dev?.currentState(attr)?.unit?.toString()?.trim()
     if (attr == "temperature") {
-      if (rawUnit == "F" || rawUnit == "°F") return "°F"
-      if (rawUnit == "C" || rawUnit == "°C") return "°C"
-      String hubScale = (location?.temperatureScale ?: "C").toString().trim().toUpperCase()
-      return hubScale == "F" ? "°F" : "°C"
-    }
-    if (rawUnit && rawUnit != "null") {
-      return rawUnit
+      if (rawUnit == "F" || rawUnit == "°F") resolved = "°F"
+      else if (rawUnit == "C" || rawUnit == "°C") resolved = "°C"
+      else resolved = (hubScale == "F" ? "°F" : "°C")
+    } else if (rawUnit && rawUnit != "null") {
+      resolved = rawUnit
     }
   } catch (Exception ignored) {}
-  return fallbackUnit ?: ""
+  if (unitCacheKey && MEMORY_CACHE.size() < 4000) {
+    MEMORY_CACHE.put(unitCacheKey, [time: now(), data: resolved])
+  }
+  return resolved
 }
 
 Boolean doesDeviceActuallySupportAttr(def dev, String attr) {
   if (dev == null || !attr) return false
-  try {
-    def cachedCur = dev.currentValue(attr)
-    if (parseDeviceValueForAttr(attr, cachedCur) != null) return true
-  } catch (Exception ignored) {}
-  try {
-    def st = dev.currentState(attr)
-    if (st != null && parseDeviceValueForAttr(attr, st.value) != null) return true
-  } catch (Exception ignored) {}
-  try {
-    def rawCur = readLatestDeviceAttrValue(dev, attr, true)
-    if (parseDeviceValueForAttr(attr, rawCur) != null) return true
-  } catch (Exception ignored) {}
-  try {
-    def recentEvts = dev.events([max: 5, name: attr])
-    if (recentEvts) {
-      for (def ev : recentEvts) {
-        if (ev?.name?.toString() == attr && parseDeviceValueForAttr(attr, ev?.value) != null) {
-          return true
-        }
+  String devIdStr = (dev.id != null) ? dev.id.toString() : ""
+  String supCacheKey = devIdStr ? "attrSup_${devIdStr}_${attr}" : ""
+  long nowTs = now()
+  if (supCacheKey) {
+    Map cachedSup = MEMORY_CACHE.get(supCacheKey)
+    if (cachedSup != null && cachedSup.data instanceof Boolean) {
+      Boolean prev = (Boolean) cachedSup.data
+      long ttlMs = prev ? 86400000L : 600000L
+      if ((nowTs - ((cachedSup.time ?: 0L) as Long)) < ttlMs) {
+        return prev
       }
     }
+  }
+  Boolean supported = false
+  try {
+    def cachedCur = dev.currentValue(attr)
+    if (parseDeviceValueForAttr(attr, cachedCur) != null) supported = true
   } catch (Exception ignored) {}
-  return false
+  if (!supported) {
+    try {
+      def st = dev.currentState(attr)
+      if (st != null && parseDeviceValueForAttr(attr, st.value) != null) supported = true
+    } catch (Exception ignored) {}
+  }
+  if (!supported) {
+    try {
+      def rawCur = readLatestDeviceAttrValue(dev, attr, true)
+      if (parseDeviceValueForAttr(attr, rawCur) != null) supported = true
+    } catch (Exception ignored) {}
+  }
+  if (!supported) {
+    try {
+      def recentEvts = dev.events([max: 5, name: attr])
+      if (recentEvts) {
+        for (def ev : recentEvts) {
+          if (ev?.name?.toString() == attr && parseDeviceValueForAttr(attr, ev?.value) != null) {
+            supported = true
+            break
+          }
+        }
+      }
+    } catch (Exception ignored) {}
+  }
+  if (supCacheKey && MEMORY_CACHE.size() < 4000) {
+    MEMORY_CACHE.put(supCacheKey, [time: nowTs, data: supported])
+  }
+  return supported
 }
 
 String nordicSortKey(def raw) {
@@ -280,9 +315,36 @@ String nordicSortKey(def raw) {
   return s.replace("\u00E6", "\uE001").replace("\u00F8", "\uE002").replace("\u00E5", "\uE003")
 }
 
-Map getDeviceMetadataBundle(Boolean forceDeepCheck = false) {
+void bumpDeviceMetadataRevision() {
+  state.deviceMetaRev = ((state?.deviceMetaRev ?: 1L) as Long) + 1L
+  if (state?.containsKey("cachedDeviceMetaBundle")) {
+    state.remove("cachedDeviceMetaBundle")
+  }
+  MEMORY_CACHE.remove("deviceMetaBundle")
+}
+
+void refreshDeviceMetadataCacheAsync() {
+  try {
+    getDeviceMetadataBundle(true)
+  } catch (Exception e) {
+    debugLog("refreshDeviceMetadataCacheAsync skipped: ${e.message}")
+  }
+}
+
+Map getDeviceMetadataBundle(Boolean forceDeepCheck = false, Boolean verifySettingsSig = false) {
+  long nowTime = now()
+  long metaRev = (state?.deviceMetaRev ?: 1L) as Long
+  String tempScale = (location?.temperatureScale ?: "C").toString()
+  if (state?.containsKey("cachedDeviceMetaBundle")) {
+    state.remove("cachedDeviceMetaBundle")
+  }
+  Map cached = MEMORY_CACHE.get("deviceMetaBundle")
+  if (!forceDeepCheck && !verifySettingsSig && cached != null && cached.metaRev == metaRev && cached.tempScale == tempScale && (nowTime - ((cached.time ?: 0L) as Long)) < 1800000L && cached.data instanceof Map) {
+    return (Map) cached.data
+  }
+
   StringBuilder fastSb = new StringBuilder(128)
-  fastSb.append((location?.temperatureScale ?: "C").toString()).append("|")
+  fastSb.append(tempScale).append("|")
   DEVICE_CAPABILITY_CATALOG.each { Map cat ->
     String inputName = cat.input as String
     def devList = (settings != null) ? settings[inputName] : null
@@ -298,9 +360,10 @@ Map getDeviceMetadataBundle(Boolean forceDeepCheck = false) {
     }
   }
   String settingsSig = fastSb.toString()
-  long nowTime = now()
-  Map cached = MEMORY_CACHE.get("deviceMetaBundle")
-  if (!forceDeepCheck && cached != null && cached.settingsSig == settingsSig && (nowTime - (cached.time as Long)) < 300000L && cached.data instanceof Map) {
+  if (!forceDeepCheck && cached != null && cached.tempScale == tempScale && cached.settingsSig == settingsSig && (nowTime - ((cached.time ?: 0L) as Long)) < 1800000L && cached.data instanceof Map) {
+    if (cached.metaRev != metaRev) {
+      cached.metaRev = metaRev
+    }
     return (Map) cached.data
   }
 
@@ -326,8 +389,8 @@ Map getDeviceMetadataBundle(Boolean forceDeepCheck = false) {
     }
   }
   String sig = sigSb.toString()
-  if (cached != null && cached.sig == sig && (nowTime - (cached.time as Long)) < 600000L && cached.data instanceof Map) {
-    MEMORY_CACHE.put("deviceMetaBundle", [time: nowTime, settingsSig: settingsSig, sig: sig, data: cached.data])
+  if (cached != null && cached.tempScale == tempScale && cached.sig == sig && cached.data instanceof Map) {
+    MEMORY_CACHE.put("deviceMetaBundle", [time: nowTime, metaRev: metaRev, tempScale: tempScale, settingsSig: settingsSig, sig: sig, data: cached.data])
     return (Map) cached.data
   }
 
@@ -424,7 +487,7 @@ Map getDeviceMetadataBundle(Boolean forceDeepCheck = false) {
     metricMeta   : metricMeta,
     deviceCount  : uniqueDevIds.size()
   ]
-  MEMORY_CACHE.put("deviceMetaBundle", [time: nowTime, settingsSig: settingsSig, sig: sig, data: bundle])
+  MEMORY_CACHE.put("deviceMetaBundle", [time: nowTime, metaRev: metaRev, tempScale: tempScale, settingsSig: settingsSig, sig: sig, data: bundle])
   return bundle
 }
 
@@ -541,6 +604,7 @@ void prewarmStaticCaches() {
     getConfigPageBundleJs()
     renderInlineRetentionValidation()
     reconcileChildViewsSummary()
+    getDeviceMetadataBundle()
     def children = getChildApps()
     if (children) {
       children[0]?.prewarmChildStaticCaches()
@@ -790,16 +854,26 @@ Map getChildSharedJsBlocks() {
   ]
 }
 
-Map getSubAppBootstrapData(Long childId = null, Map cfg = null) {
-  if (childId != null && cfg != null) {
+Map getSubAppBootstrapData(Long childId = null, Map cfg = null, Boolean includeFallbackBundles = false) {
+  Boolean checkCfgChanges = false
+  if (state?.configPageVisited == true) {
+    state.remove("configPageVisited")
+    checkCfgChanges = true
+  }
+  if (!isStaticCacheWarm()) {
+    ensureStaticPrewarmScheduled(1)
+  }
+  if (childId != null && cfg != null && !hasCachedChildViewsSummary()) {
     updateCachedChildViewEntry(childId, cfg)
   }
   List<String> fileList = getActualHubFiles()
-  Map metaBundle = getDeviceMetadataBundle()
+  Map metaBundle = getDeviceMetadataBundle(false, checkCfgChanges)
   Map<String, String> metricOpts = new LinkedHashMap<String, String>((Map<String, String>) (metaBundle.metricOptions ?: [:]))
   Map<String, String> unitOpts = new LinkedHashMap<String, String>((Map<String, String>) (metaBundle.unitMap ?: [:]))
   Map<String, Map> metaOpts = metaBundle.metricMeta instanceof Map ? new LinkedHashMap<String, Map>((Map<String, Map>) metaBundle.metricMeta) : new LinkedHashMap<String, Map>()
-  return [
+  Map cachedLatest = MEMORY_CACHE.get("latestMetrics")
+  Map fastLive = (cachedLatest?.data instanceof Map) ? new LinkedHashMap((Map) cachedLatest.data) : ((state.latestMetrics instanceof Map) ? new LinkedHashMap((Map) state.latestMetrics) : [epoch: 0L])
+  Map out = [
     parentId               : app.id.toString(),
     dataRevision           : getDataRevision(),
     staticVersion          : STATIC_BUNDLE_VERSION,
@@ -810,16 +884,19 @@ Map getSubAppBootstrapData(Long childId = null, Map cfg = null) {
     metricMeta             : metaOpts,
     fileList               : fileList,
     availableDates         : getStoredDates(false, fileList),
-    liveMetrics            : fetchCurrentMetricValues(false),
+    liveMetrics            : fastLive,
     pendingLines           : getBufferedLinesForToday(),
     collectionDisabled     : isAppDisabled(),
     rememberChildAccordions: isRememberChildAccordionsEnabled(),
     headLinks              : getSharedBootstrapHeadLinks(),
-    criticalCss            : getCriticalAntiFoucCss(),
-    cssBlock               : getCombinedParentCssBlock(),
-    jsPrelude              : getSharedJsPrelude(),
-    dataAndLiveJs          : getSharedDataAndLiveJs()
+    criticalCss            : getCriticalAntiFoucCss()
   ]
+  if (includeFallbackBundles) {
+    out.cssBlock = getCombinedParentCssBlock()
+    out.jsPrelude = getSharedJsPrelude()
+    out.dataAndLiveJs = getSharedDataAndLiveJs()
+  }
+  return out
 }
 
 Map getSubAppStandaloneBootstrapData() {
@@ -891,6 +968,8 @@ Boolean isAppDisabled() {
 void installed() {
   debugLog("installed() called.")
   state.installCommitted = true
+  state.remove("configPageVisited")
+  bumpDeviceMetadataRevision()
   ensureParentTokens()
   ensureInitialInstallDefaults()
   initialize()
@@ -899,6 +978,8 @@ void installed() {
 void updated() {
   debugLog("updated() called.")
   state.installCommitted = true
+  state.remove("configPageVisited")
+  bumpDeviceMetadataRevision()
   flushWriteBuffer()
   ensureParentTokens()
   unschedule()
@@ -1251,6 +1332,7 @@ def handleApiProbeDevices() {
     ])
 
     if (filteredOutCount > 0) {
+      bumpDeviceMetadataRevision()
       debugLog("Filtered out ${filteredOutCount} wrongfully-declared device capability entries during configPage probe.")
     }
     return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
@@ -1689,6 +1771,7 @@ void takeMeasurement() {
     if (!state.knownDates.contains(dateKey)) {
       state.knownDates << dateKey
       state.knownDates.sort()
+      MEMORY_CACHE.remove("storedDatesList")
     }
 
     if (isDebugEnabled()) {

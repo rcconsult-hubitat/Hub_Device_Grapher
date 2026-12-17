@@ -84,10 +84,12 @@ var o2 = document.createElement('option'); o2.value = d; o2.textContent = d; toS
 calculatePresetDates: function(preset) {
 if (!this.availableDates || this.availableDates.length === 0) return { from: '', to: '' };
 var latest = this.availableDates[this.availableDates.length - 1];
+if (preset === 'all') return { from: this.availableDates[0], to: latest };
 var parts = latest.split('-');
 var latestDate = new Date(parts[0], parts[1] - 1, parts[2]);
 var fromDate = new Date(latestDate.getTime());
-if (preset === 'week') fromDate.setDate(fromDate.getDate() - 6);
+if (preset === '3days') fromDate.setDate(fromDate.getDate() - 2);
+else if (preset === 'week') fromDate.setDate(fromDate.getDate() - 6);
 else if (preset === 'month') fromDate.setMonth(fromDate.getMonth() - 1);
 else if (preset === 'year') fromDate.setFullYear(fromDate.getFullYear() - 1);
 var y = fromDate.getFullYear();
@@ -862,6 +864,7 @@ return { px: targetPx, style: 'height:' + targetPx + 'px; max-height:' + targetP
 },
 renderAllCharts: function() {
 var self = this;
+if (self.updateChildAccordionBadges) self.updateChildAccordionBadges();
 if (!window._rcChartLibsReady || typeof Chart === 'undefined' || self._isLoadingFiles) {
 return;
 }
@@ -1445,7 +1448,7 @@ String generateStandaloneHtml(Map savedConfigMap = null) {
         collectionDisabled: collectionDisabled
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s59").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s63").toString()
     String mountFn = "_rcMountDeviceStandalone_${CHILD_STATIC_VERSION}"
     String relCssUrl = "/apps/api/${childIdStr}/api/asset?k=child_css&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
     String relJsUrl = "/apps/api/${childIdStr}/api/asset?k=standalone_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
@@ -1551,6 +1554,7 @@ window.removeEventListener('resize', onSvgResize);
         b.append(stripLibraryMarkers("""
 renderAllCharts: function() {
 var self = this;
+if (self.updateChildAccordionBadges) self.updateChildAccordionBadges();
 if (!window._rcChartLibsReady || typeof Chart === 'undefined' || self._isLoadingFiles) {
 return;
 }
@@ -1776,7 +1780,7 @@ String generateSvgHtml(Map savedConfigMap = null) {
         collectionDisabled: collectionDisabled
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s59").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s63").toString()
     String mountFn = "_rcMountDeviceSvg_${CHILD_STATIC_VERSION}"
     String relJsUrl = "/apps/api/${childIdStr}/api/asset?k=svg_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
 

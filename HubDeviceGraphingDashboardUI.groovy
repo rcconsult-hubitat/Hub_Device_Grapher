@@ -34,7 +34,15 @@ Map mainPage(Map params = null) {
     }
   }
 
-  Map metaBundle = getDeviceMetadataBundle()
+  Boolean checkCfgChanges = false
+  if (state?.configPageVisited == true) {
+    state.remove("configPageVisited")
+    if (params?.fromBack?.toString() != "1") {
+      checkCfgChanges = true
+    }
+  }
+
+  Map metaBundle = getDeviceMetadataBundle(false, checkCfgChanges)
   Map<String, String> metricOptions = new LinkedHashMap<String, String>((Map<String, String>) (metaBundle.metricOptions ?: [:]))
   Map<String, String> metricUnits = new LinkedHashMap<String, String>((Map<String, String>) (metaBundle.unitMap ?: [:]))
   Map<String, Map> metricMeta = new LinkedHashMap<String, Map>((Map<String, Map>) (metaBundle.metricMeta ?: [:]))
@@ -172,8 +180,8 @@ String getSharedCssBlock() {
 .rc-live-datatable .p-datatable-tbody>tr:hover{background:var(--surface-hover,rgba(128,128,128,0.08))}
 a.p-button,a.p-button:hover,a.p-button:visited,.mdl-card a.p-button,.mdl-card a.p-button:hover,.mdl-card a.p-button:visited{text-decoration:none !important}
 html body .rc-hub-topbar :is(a,button,span).p-button.p-button-text.home-page-icon-button,html body .rc-hub-topbar :is(a,button,span).p-button.p-button-text.home-page-icon-button:hover,html body .rc-hub-topbar :is(a,button,span).p-button.p-button-text.home-page-icon-button:focus,html body .rc-hub-topbar :is(a,button,span).p-button.p-button-text.home-page-icon-button:active,html body .rc-hub-topbar :is(a,button,span).p-button.p-button-text.home-page-icon-button:visited,html body .rc-hub-topbar :is(a,button,span).p-button.p-button-text.home-page-icon-button .p-button-icon{color:var(--hubitat-control-text,var(--text-color,var(--text-primary,#363636))) !important;text-decoration:none !important}
-#divAppUISettings #rcBackToParentLink{text-decoration:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-#divAppUISettings #rcBackToParentLink>i,#divAppUISettings #rcBackToParentLink>.p-button-icon{pointer-events:none}
+#divAppUISettings #rcBackToParentLink{color:var(--primary-color,#3f51b5) !important;background:transparent !important;border:none !important;box-shadow:none !important;text-decoration:none !important;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+#divAppUISettings #rcBackToParentLink>i{pointer-events:none}
 .rc-hub-topbar,.rc-hub-topbar-actions,.rc-hub-topbar .home-page-icon-button,#topGearConfigBtn,.rc-topbar-help-trigger{position:relative !important;z-index:500 !important;pointer-events:auto !important}
 .rc-hub-topbar .home-page-icon-button>.p-button-icon,.rc-hub-topbar .home-page-icon-button>.p-button-label{pointer-events:none}
 .reliability-center:has(.rc-hub-topbar),.mdl-cell:has(.rc-hub-topbar){position:relative !important;z-index:500 !important}
@@ -229,6 +237,7 @@ details.hubitat-accordion>summary::-webkit-details-marker,details.hubitat-accord
 details.hubitat-accordion[open]>summary{padding-bottom:0.75rem}
 .rc-accordion-body{padding:0 1.25rem 1.25rem 1.25rem;display:flex;flex-direction:column;gap:0.75rem;width:100%;box-sizing:border-box}
 .hubitat-summary-right{display:flex;align-items:center;gap:0.75rem;margin-left:auto;flex-wrap:wrap}
+.hubitat-summary-right .rc-meta-pill{max-width:100%;white-space:normal;text-align:center}
 .hubitat-accordion-icon{font-size:0.875rem;color:var(--text-secondary);width:1rem;text-align:center;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.18s ease}
 details.hubitat-accordion[open]>summary>.hubitat-accordion-icon,details.hubitat-accordion[open]>summary>.hubitat-summary-right>.hubitat-accordion-icon{transform:rotate(180deg)}
 #subAppMgmtAccordion>.p-card-body{padding:1.25rem !important}

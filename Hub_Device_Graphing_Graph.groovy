@@ -4,7 +4,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern
 
 @Field static ConcurrentHashMap<String, String> CHILD_STATIC_CACHE = new ConcurrentHashMap<String, String>()
-@Field static final String CHILD_STATIC_VERSION = "s41"
+@Field static final String CHILD_STATIC_VERSION = "s44"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -72,7 +72,7 @@ Map resolveParentSharedJsBlocks() {
     try {
         return parent?.getChildSharedJsBlocks() ?: [:]
     } catch (groovy.lang.MissingMethodException ignored) {
-        return parent?.getSubAppBootstrapData(null, null) ?: [:]
+        return parent?.getSubAppBootstrapData(null, null, true) ?: [:]
     }
 }
 
@@ -423,7 +423,7 @@ def handleApiGetMetricFilesBatch() {
         warnLog("Rejected unauthorized request to /api/filesBatch.")
         return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
     }
-    Map payload = parent?.buildMetricFilesBatchPayload(params.from, params.to, params.dates, params.todaySinceEpoch, params.granularity) ?: [success: false, files: [:]]
+    Map payload = parent?.buildMetricFilesBatchPayload(params.from, params.to, params.dates, params.todaySinceEpoch, params.granularity, params.keys) ?: [success: false, files: [:]]
     Boolean isImm = (payload.immutable == true)
     Map<String, String> hdrs = isImm
         ? ["Cache-Control": "private, max-age=604800, immutable"]

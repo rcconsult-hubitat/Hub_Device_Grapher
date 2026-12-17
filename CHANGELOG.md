@@ -2,6 +2,11 @@
 
 All notable user-facing changes to **Hub Device Graphing** (`rcHubDeviceGraph`) are documented in this file.
 
+## [1.3.2] - 2026-12-17
+
+- **Faster Multi-Week/Month Child Graph Loading**: Added direct `O(N)` primitive-array columnar downsampling (`5m`/`15m`/`60m`), visible-stream `&keys=` payload projection, and parallel `/api/filesBatch` prefetching to dramatically cut Child Graph load and cold-render times.
+- **Live Accordion Summary Badges, UI2 Back Navigation & Page Guides**: Added live `.rc-meta-pill` summary badges across all Parent Configuration and Child Graph accordions, unified UI2 primary-blue back arrows, and added multi-page `docs/` user guides with screenshots.
+
 ## [1.3.1] - 2026-12-15
 
 - **Lower Hub Polling Overhead**: Optimized 1-minute live device sampling and metadata caching to scan only active capability groups, reducing CPU work on hubs with large device pools.

@@ -236,15 +236,32 @@ List<String> getActualHubFiles(Boolean forceRefresh = false) {
 }
 
 List<String> getStoredDates(Boolean forceRefresh = false, List<String> preloadedFiles = null) {
-  if (!forceRefresh && preloadedFiles == null && state.knownDates && state.knownDates instanceof List && !state.knownDates.isEmpty()) {
-    TimeZone tz = location.timeZone ?: TimeZone.getDefault()
-    String todayStr = new Date(now()).format("yyyy-MM-dd", tz)
-    String todayRaw = "rc_device_metrics_${todayStr}.json"
-    if (WRITE_BUFFER.containsKey(todayRaw) && !state.knownDates.contains(todayStr)) {
-      state.knownDates << todayStr
-      state.knownDates.sort()
+  long nowTs = now()
+  if (!forceRefresh) {
+    Map cachedDates = MEMORY_CACHE.get("storedDatesList")
+    if (cachedDates != null && cachedDates.data instanceof List && (nowTs - ((cachedDates.time ?: 0L) as Long)) < 900000L) {
+      List<String> list = new ArrayList<String>((List<String>) cachedDates.data)
+      TimeZone tz = location.timeZone ?: TimeZone.getDefault()
+      String todayStr = new Date(nowTs).format("yyyy-MM-dd", tz)
+      String todayRaw = "rc_device_metrics_${todayStr}.json"
+      if (WRITE_BUFFER.containsKey(todayRaw) && !list.contains(todayStr)) {
+        list << todayStr
+        list.sort()
+      }
+      return list
     }
-    return (List<String>) state.knownDates
+    if (preloadedFiles == null && state.knownDates && state.knownDates instanceof List && !state.knownDates.isEmpty()) {
+      List<String> restored = new ArrayList<String>((List<String>) state.knownDates)
+      TimeZone tz = location.timeZone ?: TimeZone.getDefault()
+      String todayStr = new Date(nowTs).format("yyyy-MM-dd", tz)
+      String todayRaw = "rc_device_metrics_${todayStr}.json"
+      if (WRITE_BUFFER.containsKey(todayRaw) && !restored.contains(todayStr)) {
+        restored << todayStr
+        restored.sort()
+      }
+      MEMORY_CACHE.put("storedDatesList", [time: nowTs, data: restored])
+      return restored
+    }
   }
   Set<String> dateSet = new HashSet<String>()
   List<String> files = (preloadedFiles != null) ? preloadedFiles : getActualHubFiles(forceRefresh)
@@ -261,7 +278,10 @@ List<String> getStoredDates(Boolean forceRefresh = false, List<String> preloaded
     }
   }
   List<String> sorted = dateSet.toList().sort()
-  state.knownDates = sorted
+  if (state.knownDates != sorted) {
+    state.knownDates = sorted
+  }
+  MEMORY_CACHE.put("storedDatesList", [time: nowTs, data: sorted])
   debugLog("getStoredDates: Refreshed. Found ${sorted.size()} date(s).")
   return sorted
 }
@@ -913,6 +933,128 @@ String extractDeviceTodayLinesSince(String todayText, long sinceEpoch) {
   return sb.toString()
 }
 
+String downsampleDeviceColumnarDirect(Map colObj, int granMin) {
+  if (colObj == null || colObj.v != 2 || !(colObj.e instanceof List)) return null
+  List eArr = (List) colObj.e
+  int n = eArr.size()
+  if (n == 0) return ""
+  for (int i = 1; i < n; i++) {
+    if (((eArr.get(i) ?: 0) as Long) < 0L) return null
+  }
+  long intervalMs = ((long) granMin) * 60000L
+  int[] rowBucket = new int[n]
+  List<Long> bucketEpochs = new ArrayList<Long>(Math.max(24, (int) (1500 / granMin)))
+  long curE = 0L
+  long curBucketStart = 0L
+  int curBucketIdx = -1
+  for (int i = 0; i < n; i++) {
+    curE += ((eArr.get(i) ?: 0) as Long)
+    if (curBucketIdx < 0 || (curE - curBucketStart) >= intervalMs) {
+      curBucketIdx++
+      curBucketStart = curE
+      bucketEpochs.add(curE)
+    }
+    rowBucket[i] = curBucketIdx
+  }
+  int bCount = bucketEpochs.size()
+  if (bCount == 0) return ""
+  List<Map> bucketMaps = new ArrayList<Map>(bCount)
+  for (int bi = 0; bi < bCount; bi++) {
+    Map bm = new LinkedHashMap()
+    bm.e = bucketEpochs.get(bi)
+    bm._g = granMin
+    bucketMaps.add(bm)
+  }
+  int defaultScale = Math.max((colObj.s ?: 100) as Integer, 1)
+  Map keyScales = (colObj.ks instanceof Map) ? (Map) colObj.ks : [:]
+  Map<String, List<Integer>> dayBinStats = new LinkedHashMap<String, List<Integer>>()
+  colObj.each { k, v ->
+    String ks = k?.toString()
+    if (!isDeviceMetricKey(ks) || !(v instanceof List)) return
+    List mArr = (List) v
+    if (mArr.isEmpty()) return
+    int mLen = Math.min(n, mArr.size())
+    int kScale = (keyScales[ks] != null) ? Math.max(keyScales[ks] as Integer, 1) : defaultScale
+    double invScale = (kScale == 1) ? 1.0d : (1.0d / ((double) kScale))
+    Boolean isB = isBinaryAttr(extractAttrFromMetricKey(ks))
+    double roundScale = isB ? 10000.0d : 100.0d
+    double[] bSums = new double[bCount]
+    int[] bCnts = new int[bCount]
+    int binCnt = 0, binSum = 0, binTrans = 0, binFirst = -1, binPrev = -1
+    long curVal = 0L
+    for (int i = 0; i < mLen; i++) {
+      def deltaItem = mArr.get(i)
+      if (deltaItem != null) {
+        curVal += (deltaItem as Long)
+        double dVal = (kScale == 1) ? ((double) curVal) : (((double) curVal) * invScale)
+        int bi = rowBucket[i]
+        bSums[bi] += dVal
+        bCnts[bi]++
+        if (isB) {
+          int bit = (dVal >= 0.5d) ? 1 : 0
+          binCnt++
+          binSum += bit
+          if (binFirst == -1) binFirst = bit
+          if (binPrev == 0 && bit == 1) binTrans++
+          binPrev = bit
+        }
+      }
+    }
+    if (isB && binCnt > 0) {
+      dayBinStats[ks] = [binCnt, binSum, binTrans, binFirst, binPrev]
+    }
+    for (int bi = 0; bi < bCount; bi++) {
+      int c = bCnts[bi]
+      if (c > 0) {
+        double avg = bSums[bi] / ((double) c)
+        double rounded = Math.round(avg * roundScale) / roundScale
+        bucketMaps.get(bi).put(ks, (rounded == Math.rint(rounded)) ? (long) rounded : rounded)
+      }
+    }
+  }
+  if (!dayBinStats.isEmpty()) {
+    bucketMaps.get(0).put("_bs", dayBinStats)
+  }
+  StringBuilder sb = new StringBuilder(Math.max(512, bCount * 128))
+  for (int bi = 0; bi < bCount; bi++) {
+    sb.append(groovy.json.JsonOutput.toJson(bucketMaps.get(bi))).append("\n")
+  }
+  return sb.toString()
+}
+
+String projectColumnarTextToKeys(String rawTxt, Set<String> allowedKeys) {
+  if (!rawTxt || allowedKeys == null || allowedKeys.isEmpty()) return rawTxt
+  String trimmed = rawTxt.trim()
+  if (!trimmed.startsWith('{"v":2') || trimmed.indexOf(10) >= 0) return rawTxt
+  try {
+    def parsed = new groovy.json.JsonSlurper().parseText(trimmed)
+    if (!(parsed instanceof Map)) return rawTxt
+    Map colObj = (Map) parsed
+    if (colObj.v != 2 || !(colObj.e instanceof List)) return rawTxt
+    int totalDevCols = 0
+    colObj.keySet().each { k -> if (isDeviceMetricKey(k?.toString())) totalDevCols++ }
+    if (totalDevCols <= allowedKeys.size() + 3) return rawTxt
+    Map slim = new LinkedHashMap()
+    slim.v = 2
+    if (colObj.s != null) slim.s = colObj.s
+    if (colObj.ks instanceof Map) {
+      Map slimKs = new LinkedHashMap()
+      ((Map) colObj.ks).each { kk, kv ->
+        String kks = kk?.toString()
+        if (kks && allowedKeys.contains(kks)) slimKs[kks] = kv
+      }
+      if (!slimKs.isEmpty()) slim.ks = slimKs
+    }
+    slim.e = colObj.e
+    allowedKeys.each { String ak ->
+      if (colObj.containsKey(ak)) slim[ak] = colObj[ak]
+    }
+    return groovy.json.JsonOutput.toJson(slim)
+  } catch (Exception ignored) {
+    return rawTxt
+  }
+}
+
 String readDownsampledPastDayText(String dateStr, int granMin) {
   if (!(granMin in [5, 15, 60])) {
     return readMetricFileTextForDate(dateStr)
@@ -925,6 +1067,19 @@ String readDownsampledPastDayText(String dateStr, int granMin) {
   }
   String rawTxt = readMetricFileTextForDate(dateStr)
   if (!rawTxt) return ""
+  String trimmedRaw = rawTxt.trim()
+  if (trimmedRaw.startsWith('{"v":2') && trimmedRaw.indexOf(10) < 0) {
+    try {
+      def colParsed = new groovy.json.JsonSlurper().parseText(trimmedRaw)
+      if (colParsed instanceof Map) {
+        String fastOut = downsampleDeviceColumnarDirect((Map) colParsed, granMin)
+        if (fastOut != null) {
+          if (fastOut) cacheHistoricalDownsampledText(cacheKey, fastOut)
+          return fastOut
+        }
+      }
+    } catch (Exception ignored) {}
+  }
   List<Map> recs = parseMetricRecordsFromText(rawTxt, false)
   if (!recs || recs.isEmpty()) return ""
   recs.sort { a, b -> (((a.e ?: 0L) as Long) <=> ((b.e ?: 0L) as Long)) }
@@ -1052,7 +1207,7 @@ def handleApiGetMetricFile() {
   return render(contentType: "text/plain; charset=utf-8", headers: hdrs, data: text)
 }
 
-Map buildMetricFilesBatchPayload(def rawFrom, def rawTo, def rawDates, def rawTodaySince = null, def rawGranularity = null) {
+Map buildMetricFilesBatchPayload(def rawFrom, def rawTo, def rawDates, def rawTodaySince = null, def rawGranularity = null, def rawKeys = null) {
   TimeZone tz = location.timeZone ?: TimeZone.getDefault()
   String todayStr = new Date(now()).format("yyyy-MM-dd", tz)
   long todaySinceEpoch = 0L
@@ -1063,6 +1218,18 @@ Map buildMetricFilesBatchPayload(def rawFrom, def rawTo, def rawDates, def rawTo
   if (rawGranularity != null) {
     try { granMin = Integer.parseInt(rawGranularity.toString().trim()) } catch (Exception ignored) {}
     if (!(granMin in [5, 15, 60])) granMin = 1
+  }
+  Set<String> allowedKeys = null
+  String keysCsv = (rawKeys ?: "").toString().trim()
+  if (granMin == 1 && keysCsv && keysCsv.length() <= 1600) {
+    Set<String> parsedKeys = new LinkedHashSet<String>()
+    String[] kToks = keysCsv.split(",", 40)
+    int maxK = Math.min(kToks.length, 30)
+    for (int ki = 0; ki < maxK; ki++) {
+      String candK = kToks[ki].trim()
+      if (isDeviceMetricKey(candK)) parsedKeys.add(candK)
+    }
+    if (!parsedKeys.isEmpty()) allowedKeys = parsedKeys
   }
   List<String> targetDates = []
   String datesCsv = (rawDates ?: "").toString().trim()
@@ -1100,7 +1267,9 @@ Map buildMetricFilesBatchPayload(def rawFrom, def rawTo, def rawDates, def rawTo
       txt = readDownsampledPastDayText(d, granMin)
     } else {
       txt = readMetricFileTextForDate(d)
-      if (d == todayStr && todaySinceEpoch > 0L && txt) {
+      if (d < todayStr && allowedKeys != null && txt) {
+        txt = projectColumnarTextToKeys(txt, allowedKeys)
+      } else if (d == todayStr && todaySinceEpoch > 0L && txt) {
         txt = extractDeviceTodayLinesSince(txt, todaySinceEpoch)
         todayDeltaApplied = true
       }
@@ -1126,7 +1295,7 @@ def handleApiGetMetricFilesBatch() {
     warnLog("Rejected unauthorized request to /api/filesBatch.")
     return render(status: 401, contentType: "application/json; charset=utf-8", data: '{"success":false,"error":"Unauthorized"}')
   }
-  Map payload = buildMetricFilesBatchPayload(params.from, params.to, params.dates, params.todaySinceEpoch, params.granularity)
+  Map payload = buildMetricFilesBatchPayload(params.from, params.to, params.dates, params.todaySinceEpoch, params.granularity, params.keys)
   Boolean isImm = (payload.immutable == true)
   Map<String, String> hdrs = isImm
     ? ["Cache-Control": "private, max-age=604800, immutable"]
