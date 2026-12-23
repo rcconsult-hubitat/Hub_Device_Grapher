@@ -6,6 +6,7 @@
   "dateReleased": "2026-12-17",
   "licenseFile": "https://raw.githubusercontent.com/rcconsult-hubitat/Hub_Device_Graphing/main/LICENSE",
   "documentationLink": "https://github.com/rcconsult-hubitat/Hub_Device_Graphing#readme",
+  "communityLink": "https://community.hubitat.com/t/release-hub-device-graphing-modern-ui2-local-multi-year-device-sensor-charts-for-dashboards/168332",
   "releaseNotes": "v1.3.2: Much faster multi-week/month Child Graph loading via direct columnar downsampling, visible-stream payload projection, and parallel batch prefetching—plus live Configuration & Graph accordion summary pills, unified UI2 blue back navigation, and multi-page user guides with screenshots.",
   "bundles": [
     {
