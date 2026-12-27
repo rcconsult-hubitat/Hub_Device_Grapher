@@ -1,4 +1,4 @@
-[← Back to Overview](../README.md) · [Main Dashboard](main-page.md) · [Collection Settings](configuration.md) · **Child Graphs & Dashboard Embedding**
+[← Back to Overview](../README.md) · [Main Dashboard](main-page.md) · **Child Graphs & Dashboard Embedding** · [Configuration & Collection Settings](configuration.md)
 
 # Child Graphs & Dashboard Embedding — Hub Device Graphing
 
@@ -131,4 +131,4 @@ http://hubitat.local/apps/api/<childId>/fullscreen?metrics=s_42_temperature,s_42
 
 ---
 
-[← Back to Overview](../README.md) · [← Main Dashboard](main-page.md) · [← Collection Settings](configuration.md) · **Child Graphs & Dashboard Embedding**
+[← Back to Overview](../README.md) · [Main Dashboard](main-page.md) · **Child Graphs & Dashboard Embedding** · [Configuration & Collection Settings](configuration.md)

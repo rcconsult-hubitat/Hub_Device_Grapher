@@ -8,13 +8,11 @@
 
 ## Documentation & Page Guides
 
-Explore detailed visual walkthroughs of every screen, control, and dashboard embedding option:
-
 | Guide | What It Covers |
 | :--- | :--- |
 | **[Main Dashboard](docs/main-page.md)** | Top action bar (`?` Quick Guide, File Manager shortcut, Configure gear), 3 KPI cards with one-click pulse pause/resume toggle, Graph Management, A–Z sortable Live Values table, and File Management (JSON/CSV export & import, non-destructive Hubitat history backfill, and storage reset). |
-| **[Collection Settings](docs/configuration.md)** | UI2 back-arrow navigation and 5 collapsible accordions with live summary pills: Collection & Retention (up to `3,650` days), 25-capability Modern Device & Sensor Selector (Numeric/Binary, Room, Sort, and Search filters), Graph accordion memory, OAuth token rotation, and 30-minute auto-off debug logging. |
 | **[Child Graphs & Dashboard Embedding](docs/child-graphs.md)** | Child Graph editor & live-pill accordions, all 12 General Settings, Type/Room/Text filtering, `⠿` drag-to-reorder in list or directly inside Preview, smart binary stepped (`1m`) vs. `0–100%` duty-cycle (`5m`/`15m`/`60m`) charts, synchronized crosshairs, zoom/pan, and full Shortlink vs. URL-parameter override reference. |
+| **[Configuration & Collection Settings](docs/configuration.md)** | UI2 back-arrow navigation and 5 collapsible accordions with live summary pills: Collection & Retention (up to `3,650` days), 25-capability Modern Device & Sensor Selector (Numeric/Binary, Room, Sort, and Search filters), Graph accordion memory, OAuth token rotation, and 30-minute auto-off debug logging. |
 
 ---
 
@@ -102,7 +100,7 @@ Units are automatically resolved from each device's live state (with automatic `
    https://raw.githubusercontent.com/rcconsult-hubitat/Hub_Device_Graphing/main/packageManifest.json
    ```
 3. Follow the prompts. HPM will install the **6 required libraries** plus both **Hub Device Graphing** and **Hub Device Graphing Graph**, and enable **OAuth** on both apps automatically.
-4. Go to **Apps** -> **Add User App** -> **Hub Device Graphing** (installs immediately on open), then open **[Collection Settings](docs/configuration.md)** to select your devices and **[Child Graphs](docs/child-graphs.md)** to customize views and copy dashboard URLs.
+4. Go to **Apps** -> **Add User App** -> **Hub Device Graphing** (installs immediately on open), then open **[Configuration & Collection Settings](docs/configuration.md)** to select your devices and **[Child Graphs](docs/child-graphs.md)** to customize views and copy dashboard URLs.
 
 ### Manual Installation
 1. In Hubitat **Developer Tools -> Libraries Code**, click **New Library** and save all **6 required libraries** first: `HubDeviceGraphingConfigUI.groovy`, `HubDeviceGraphingDashboardJS.groovy`, `HubDeviceGraphingDashboardUI.groovy`, `HubDeviceGraphingStorage.groovy`, `HubDeviceGraphingViewChartUI.groovy`, and `HubDeviceGraphingViewEditorUI.groovy`.
@@ -112,9 +110,25 @@ Units are automatically resolved from each device's live state (with automatic `
 
 ---
 
+## Configuration Reference
+
+See **[Configuration & Collection Settings](docs/configuration.md)** for full details on each collapsible section and live summary badge:
+
+| Section | Setting | Default | Description |
+| :--- | :--- | :--- | :--- |
+| **1. Collection and Retention** | `Enable Data Collection` | `Enabled` | Master switch for device event subscriptions and 1-minute snapshot logging. |
+| **1. Collection and Retention** | `Collection Mode` | `Hybrid (Live Events + 1-Minute Grid)` | Read-only indicator of live in-memory event capture paired with 1-minute snapshots (flushed every 5 samples). |
+| **1. Collection and Retention** | `Data Retention (Days)` | `365` | Days (`1`–`3,650`, up to 10 years) of compressed `.json.gz` daily device archives kept before nightly `00:02` cleanup. |
+| **2. Devices & Sensors to Collect** | `Modern Device & Sensor Selector` | None selected | Searchable 25-capability UI2 picker with `All / Numeric / Binary`, Room, and `Type / Name / Room` filters plus automatic phantom-capability filtering. |
+| **3. Graphs** | `Remember Expanded/Collapsed Accordions` | `Enabled` | Remembers which settings accordions were left expanded or collapsed per child Graph (when off, opens with `Preview` only). |
+| **4. Security & OAuth Token** | `Regenerate OAuth Token` | — | Revokes and rotates fresh OAuth `access_token`s and internal `editor_key`s across both the parent app and all child Graphs. |
+| **5. Logging** | `Enable Debug Logging` | `Disabled` | Enables verbose diagnostic trace logging (with device names/IDs and credential redaction) that automatically turns off after 30 minutes. |
+
+---
+
 ## Repository Policy
 
-This repository serves as an automated release mirror for **Hubitat Package Manager (HPM)** and is maintained directly from the author's local workspace. External Pull Requests and GitHub Issues are disabled.
+This repository is a read-only release mirror maintained from the author's local workspace for **Hubitat Package Manager (HPM)** distribution. External Pull Requests and GitHub Issues are disabled.
 
 ## License
 

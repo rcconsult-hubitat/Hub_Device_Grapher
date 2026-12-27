@@ -1,4 +1,4 @@
-[← Back to Overview](../README.md) · **Main Dashboard** · [Collection Settings](configuration.md) · [Child Graphs & Dashboard Embedding](child-graphs.md)
+[← Back to Overview](../README.md) · **Main Dashboard** · [Child Graphs & Dashboard Embedding](child-graphs.md) · [Configuration & Collection Settings](configuration.md)
 
 # Main Dashboard — Hub Device Graphing
 
@@ -14,7 +14,7 @@ In the upper-right corner of the page, three quick-action icon buttons provide i
 
 - **Overview & Quick Guide (`?`)**: Opens an interactive walkthrough popover summarizing how to select devices, create Graphs, inspect live values, and backfill or export history (press `Esc` or click outside to close).
 - **Open Hubitat File Manager**: Opens Hubitat's **File Manager** (`/hub/fileManager`) in a new browser tab so you can inspect stored `rc_device_metrics_YYYY-MM-DD.json` and `.json.gz` daily archives directly.
-- **Device & Sensor Collection Settings (Gear Icon)**: Opens the [Collection Settings](configuration.md) page where you choose which devices and capabilities to record, configure retention, rotate OAuth tokens, or enable 30-minute debug logging.
+- **Device & Sensor Collection Settings (Gear Icon)**: Opens the [Configuration & Collection Settings](configuration.md) page where you choose which devices and capabilities to record, configure retention, rotate OAuth tokens, or enable 30-minute debug logging.
 
 > **Status Banners**: If data collection is currently paused or no devices have been selected yet, an informational banner appears directly beneath the top bar so you always know why new readings are not being logged.
 
@@ -27,7 +27,7 @@ Three summary cards and a live status bar summarize collection health and flash 
 1. **Streams Tracked / Collection Paused**
    - Shows the total number of active device attribute streams and how many unique Hubitat devices they span.
    - **One-Click Pause / Resume (Pulse Icon)**: Click the circular **pulse icon** on the left side of the card to pause or resume background device subscriptions and 1-minute snapshots immediately—without opening settings or losing any historical files. Green indicates active collection; red indicates paused collection.
-   - **Configure Button**: Opens [Collection Settings](configuration.md) directly from the card.
+   - **Configure Button**: Opens [Configuration & Collection Settings](configuration.md) directly from the card.
 2. **Graphs**
    - Displays the total number of saved **Hub Device Graphing Graph** child apps configured for previews, interactive fullscreen views, and dashboard SVG embeds.
 3. **Days Recorded**
@@ -87,4 +87,4 @@ Expand the **File Management** accordion to back up, migrate, backfill, or clear
 
 ---
 
-[← Back to Overview](../README.md) · **Main Dashboard** · [Collection Settings →](configuration.md) · [Child Graphs & Dashboard Embedding →](child-graphs.md)
+[← Back to Overview](../README.md) · **Main Dashboard** · [Child Graphs & Dashboard Embedding](child-graphs.md) · [Configuration & Collection Settings](configuration.md)
