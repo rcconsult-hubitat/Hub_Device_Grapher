@@ -1,9 +1,9 @@
 library(
-    name: "HubDeviceGraphingViewEditorUI",
+    name: "HubDeviceGrapherViewEditorUI",
     namespace: "rcHubDeviceGraph",
     author: "Rasmus Christiansen",
     category: "Utility",
-    description: "Sub-App Editor Page HTML, Graph Settings Accordions, and Interactive Editor JS for Hub Device Graphing Graph."
+    description: "Sub-App Editor Page HTML, Graph Settings Accordions, and Interactive Editor JS for Hub Device Grapher Graph."
 )
 
 String safeInlineJson(def obj) {
@@ -436,8 +436,8 @@ String getChildEditorBundleJs() {
         b.append(stripLibraryMarkers("""
 var ChildEditorApp = Object.assign({
 dataRevision: 1,
-suiteTitle: 'Hub Device Graphing',
-appTypeName: 'Hub Device Graphing Graph',
+suiteTitle: 'Hub Device Grapher',
+appTypeName: 'Hub Device Grapher Graph',
 chartInstances: {},
 loadedDataPoints: [],
 metricOrder: [],
@@ -531,7 +531,7 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
 <i class="fa-regular fa-triangle-exclamation text-xl"></i>
 </div>
 <div class="text-sm text-900 line-height-3">
-<strong>OAuth Setup Required on Child App:</strong> Go to <em>Developer Tools &rarr; Apps Code</em>, open <strong>Hub Device Graphing Graph</strong>, click <strong>OAuth</strong> in the top toolbar, enable it, and click <strong>Update</strong>.
+<strong>OAuth Setup Required on Child App:</strong> Go to <em>Developer Tools &rarr; Apps Code</em>, open <strong>Hub Device Grapher Graph</strong>, click <strong>OAuth</strong> in the top toolbar, enable it, and click <strong>Update</strong>.
 </div>
 </div>
     """) : ""
@@ -542,7 +542,7 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
 <i class="fa-regular fa-circle-info text-xl"></i>
 </div>
 <div class="text-sm text-900 line-height-3">
-<strong>No Devices Selected Yet:</strong> Open <strong>Hub Device Graphing</strong> and click <strong>Configure</strong> to actively select desired numeric sensors and binary devices/attributes to record and graph.
+<strong>No Devices Selected Yet:</strong> Open <strong>Hub Device Grapher</strong> and click <strong>Configure</strong> to actively select desired numeric sensors and binary devices/attributes to record and graph.
 </div>
 </div>
     """) : ""
@@ -555,7 +555,7 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
                     <span class="flex align-items-center justify-content-center border-circle flex-shrink-0 w-3rem h-3rem p-tag p-tag-info" aria-hidden="true"><i class="fa-regular fa-chart-line text-xl"></i></span>
                     <div class="min-w-0">
                         <div id="childViewHeaderTitle" class="text-xl font-bold text-900" style="overflow-wrap:anywhere;">${viewHeaderTitle.replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')}</div>
-                        <div class="text-sm text-600 mt-1">Hub Device Graphing &middot; Graph</div>
+                        <div class="text-sm text-600 mt-1">Hub Device Grapher &middot; Graph</div>
                     </div>
                 </div>
             </div>
@@ -630,8 +630,8 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
         hubTimeZone            : hubTz,
         hubTimeFormat          : hubTimeFormat,
         dataRevision           : dataRev,
-        suiteTitle             : "Hub Device Graphing",
-        appTypeName            : "Hub Device Graphing Graph",
+        suiteTitle             : "Hub Device Grapher",
+        appTypeName            : "Hub Device Grapher Graph",
         serverAppLabel         : (app.label ?: viewHeaderTitle).toString(),
         apiUpdatePath          : apiUpdatePath,
         apiFilePath            : apiFilePath,
@@ -689,7 +689,7 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
 
     if (childToken) {
         String jsUrl = "/apps/api/${childIdStr}/api/asset?k=editor_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
-        sb.append("""<script>(function(){var b=${bootJson},fn='${mountFn}',u='${jsUrl}';try{var pId=String((b&&b.parentId)||'').trim(),bar=document.getElementById('divAppUISettings'),oldW=document.getElementById('rcBackToParentWrap');if(oldW){try{oldW.remove();}catch(eOw){}}if(pId&&pId!=='0'&&bar){var pUrl='/installedapp/configure/'+encodeURIComponent(pId)+'/mainPage',w=document.createElement('div'),a=document.createElement('a'),ic=document.createElement('i'),ttl='Back to '+((b&&b.suiteTitle)||'Hub Device Graphing'),tEl=document.getElementById('divAppUIAppTitle');w.id='rcBackToParentWrap';w.className='p-2';a.id='rcBackToParentLink';a.href=pUrl;a.title=ttl;a.setAttribute('aria-label',ttl);a.className='no-underline';var goP=function(ev){if(ev&&(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey||(ev.button!=null&&ev.button!==0)))return;if(ev){ev.preventDefault();ev.stopPropagation();}window.location.href=pUrl;};a.addEventListener('click',goP);a.addEventListener('keydown',function(ev){if(ev&&(ev.key==='Enter'||ev.key===' '))goP(ev);});ic.className='fa-regular fa-arrow-left text-2xl';a.appendChild(ic);w.appendChild(a);if(tEl&&tEl.parentElement===bar)bar.insertBefore(w,tEl.nextSibling);else bar.insertBefore(w,bar.firstChild);}}catch(eB){}try{if(b&&b.initBatchUrl&&!window._rcDeviceDateFileCache){window._rcInitBatchFetch={key:b.initBatchKey,p:fetch(b.initBatchUrl).then(function(r){return(r&&r.ok&&!r.redirected)?r.text():'';}).catch(function(){return '';})};}}catch(ePf){}if(typeof window[fn]==='function'){window[fn](b);return;}var s=document.createElement('script');s.src=u;s.async=false;s.onload=function(){if(typeof window[fn]==='function')window[fn](b);};document.head.appendChild(s);try{if(typeof Chart==='undefined'){var cl=[['https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js','sha384-JUh163oCRItcbPme8pYnROHQMC6fNKTBWtRG3I3I0erJkzNgL7uxKlNwcrcFKeqF']];if(b&&b.cfg&&String(b.cfg.zoom)==='true'){cl.push(['https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js','sha384-Cs3dgUx6+jDxxuqHvVH8Onpyj2LF1gKZurLDlhqzuJmUqVYMJ0THTWpxK5Z086Zm'],['https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js','sha384-zPzbVRXfR492Sd5D+HydTYCxxgHAfgVO8KERbLlpeH5unsmbAEXrscGUUqLZG9BM']);}for(var ci=0;ci<cl.length;ci++){(function(cu,cs){if(document.querySelector('script[src="'+cu+'"]'))return;var csEl=document.createElement('script');csEl.src=cu;csEl.async=false;csEl.crossOrigin='anonymous';csEl.integrity=cs;csEl.setAttribute('data-loading','true');csEl.onload=function(){csEl.removeAttribute('data-loading');csEl.setAttribute('data-loaded','true');};csEl.onerror=function(){csEl.removeAttribute('data-loading');};document.head.appendChild(csEl);})(cl[ci][0],cl[ci][1]);}}}catch(eCh){}})();</script>""")
+        sb.append("""<script>(function(){var b=${bootJson},fn='${mountFn}',u='${jsUrl}';try{var pId=String((b&&b.parentId)||'').trim(),bar=document.getElementById('divAppUISettings'),oldW=document.getElementById('rcBackToParentWrap');if(oldW){try{oldW.remove();}catch(eOw){}}if(pId&&pId!=='0'&&bar){var pUrl='/installedapp/configure/'+encodeURIComponent(pId)+'/mainPage',w=document.createElement('div'),a=document.createElement('a'),ic=document.createElement('i'),ttl='Back to '+((b&&b.suiteTitle)||'Hub Device Grapher'),tEl=document.getElementById('divAppUIAppTitle');w.id='rcBackToParentWrap';w.className='p-2';a.id='rcBackToParentLink';a.href=pUrl;a.title=ttl;a.setAttribute('aria-label',ttl);a.className='no-underline';var goP=function(ev){if(ev&&(ev.ctrlKey||ev.metaKey||ev.shiftKey||ev.altKey||(ev.button!=null&&ev.button!==0)))return;if(ev){ev.preventDefault();ev.stopPropagation();}window.location.href=pUrl;};a.addEventListener('click',goP);a.addEventListener('keydown',function(ev){if(ev&&(ev.key==='Enter'||ev.key===' '))goP(ev);});ic.className='fa-regular fa-arrow-left text-2xl';a.appendChild(ic);w.appendChild(a);if(tEl&&tEl.parentElement===bar)bar.insertBefore(w,tEl.nextSibling);else bar.insertBefore(w,bar.firstChild);}}catch(eB){}try{if(b&&b.initBatchUrl&&!window._rcDeviceDateFileCache){window._rcInitBatchFetch={key:b.initBatchKey,p:fetch(b.initBatchUrl).then(function(r){return(r&&r.ok&&!r.redirected)?r.text():'';}).catch(function(){return '';})};}}catch(ePf){}if(typeof window[fn]==='function'){window[fn](b);return;}var s=document.createElement('script');s.src=u;s.async=false;s.onload=function(){if(typeof window[fn]==='function')window[fn](b);};document.head.appendChild(s);try{if(typeof Chart==='undefined'){var cl=[['https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js','sha384-JUh163oCRItcbPme8pYnROHQMC6fNKTBWtRG3I3I0erJkzNgL7uxKlNwcrcFKeqF']];if(b&&b.cfg&&String(b.cfg.zoom)==='true'){cl.push(['https://cdn.jsdelivr.net/npm/hammerjs@2.0.8/hammer.min.js','sha384-Cs3dgUx6+jDxxuqHvVH8Onpyj2LF1gKZurLDlhqzuJmUqVYMJ0THTWpxK5Z086Zm'],['https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js','sha384-zPzbVRXfR492Sd5D+HydTYCxxgHAfgVO8KERbLlpeH5unsmbAEXrscGUUqLZG9BM']);}for(var ci=0;ci<cl.length;ci++){(function(cu,cs){if(document.querySelector('script[src="'+cu+'"]'))return;var csEl=document.createElement('script');csEl.src=cu;csEl.async=false;csEl.crossOrigin='anonymous';csEl.integrity=cs;csEl.setAttribute('data-loading','true');csEl.onload=function(){csEl.removeAttribute('data-loading');csEl.setAttribute('data-loaded','true');};csEl.onerror=function(){csEl.removeAttribute('data-loading');};document.head.appendChild(csEl);})(cl[ci][0],cl[ci][1]);}}}catch(eCh){}})();</script>""")
     } else {
         sb.append("<script>(function(){")
         sb.append(getChildEditorBundleJs())
@@ -722,7 +722,7 @@ String renderSharedGraphSettingsAccordionHtml() {
 <div class="rc-editor-field">
 <label for="subAppNameInput" class="font-semibold pl-1 flex align-items-center">
 <span>Graph Name</span>
-<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Name of this Graph in Hub Device Graphing and your Hubitat Apps list. Leave empty or edit as desired.</span></span>
+<span class="rc-help-trigger" tabindex="0"><i class="fa-regular fa-circle-question"></i><span class="rc-help-popup">Name of this Graph in Hub Device Grapher and your Hubitat Apps list. Leave empty or edit as desired.</span></span>
 </label>
 <input type="text" id="subAppNameInput" class="p-inputtext p-component w-full border-round-3xl" placeholder="e.g. All devices" aria-label="Graph Name" data-pc-name="inputtext" data-pc-section="root">
 </div>
@@ -956,7 +956,7 @@ if (self._pageUnloading || self._syncingHostHeader) return;
 if (window.frameElement && !window.frameElement.isConnected) return;
 self._syncingHostHeader = true;
 try {
-var suiteTitle = self.suiteTitle || 'Hub Device Graphing';
+var suiteTitle = self.suiteTitle || 'Hub Device Grapher';
 var candidates = [];
 function addCandidate(s) {
 var t = String(s || '').trim();
@@ -1342,7 +1342,7 @@ self.ensureMetricFilterControls();
 var toolbarEl = document.getElementById('metricFilterToolbar');
 if (!self.metricOrder || self.metricOrder.length === 0) {
 if (toolbarEl) toolbarEl.style.display = 'none';
-listEl.innerHTML = '<div class="surface-ground border-1 surface-border border-round-lg p-3 text-center text-600 text-sm">No devices configured yet in Hub Device Graphing.</div>';
+listEl.innerHTML = '<div class="surface-ground border-1 surface-border border-round-lg p-3 text-center text-600 text-sm">No devices configured yet in Hub Device Grapher.</div>';
 return;
 }
 if (toolbarEl) toolbarEl.style.display = 'flex';
@@ -2280,7 +2280,7 @@ if (self._urlsHydrated) self.renderUrls();
 if (self.updateChildAccordionBadges) self.updateChildAccordionBadges();
 }
 } catch (err) {
-if (typeof console !== 'undefined' && console.warn) console.warn('[Hub Device Graphing] Failed saving Graph configuration.');
+if (typeof console !== 'undefined' && console.warn) console.warn('[Hub Device Grapher] Failed saving Graph configuration.');
 } finally {
 self._isSaving = false;
 if (self._pendingSave) {

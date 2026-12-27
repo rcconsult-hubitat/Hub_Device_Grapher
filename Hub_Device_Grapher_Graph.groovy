@@ -4,7 +4,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern
 
 @Field static ConcurrentHashMap<String, String> CHILD_STATIC_CACHE = new ConcurrentHashMap<String, String>()
-@Field static final String CHILD_STATIC_VERSION = "s44"
+@Field static final String CHILD_STATIC_VERSION = "s45"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -16,17 +16,17 @@ import java.util.regex.Pattern
 @Field static final Pattern LOG_TOKEN_REDACT_PATTERN = Pattern.compile('(?i)(access_token|editor_key|token|api_key|apikey|secret|password|authorization)=([^\\s&",;\']+)')
 
 definition(
-    name: "Hub Device Graphing Graph",
+    name: "Hub Device Grapher Graph",
     namespace: "rcHubDeviceGraph",
     author: "Rasmus Christiansen",
-    parent: "rcHubDeviceGraph:Hub Device Graphing",
-    description: "Child Graph sub-app for configuring, previewing, and rendering interactive Fullscreen and multi-graph SVG views for Hub Device Graphing.",
+    parent: "rcHubDeviceGraph:Hub Device Grapher",
+    description: "Child Graph sub-app for configuring, previewing, and rendering interactive Fullscreen and multi-graph SVG views for Hub Device Grapher.",
     category: "Utility",
     iconUrl: "",
     iconX2Url: "",
     installOnOpen: true,
     oauth: true,
-    version: "1.3.1"
+    version: "1.3.3"
 )
 
 preferences {
@@ -142,17 +142,17 @@ String sanitizeLogMessage(def rawMsg) {
 void debugLog(String msg) {
     try {
         if (parent?.isDebugEnabled() == true) {
-            log.debug("[Hub Device Graphing Graph #${app.id}] ${sanitizeLogMessage(msg)}")
+            log.debug("[Hub Device Grapher Graph #${app.id}] ${sanitizeLogMessage(msg)}")
         }
     } catch (Exception ignored) {}
 }
 
 void warnLog(String msg) {
-    log.warn("[Hub Device Graphing Graph #${app.id}] ${sanitizeLogMessage(msg)}")
+    log.warn("[Hub Device Grapher Graph #${app.id}] ${sanitizeLogMessage(msg)}")
 }
 
 void errorLog(String msg) {
-    log.error("[Hub Device Graphing Graph #${app.id}] ${sanitizeLogMessage(msg)}")
+    log.error("[Hub Device Grapher Graph #${app.id}] ${sanitizeLogMessage(msg)}")
 }
 
 Boolean isConstantTimeTokenValid(String providedToken) {
@@ -226,7 +226,7 @@ void ensureToken() {
             createAccessToken()
             debugLog("OAuth access token generated for Child Sub-App.")
         } catch (Exception e) {
-            warnLog("Failed to generate OAuth token (verify OAuth is enabled on Hub Device Graphing Graph in Apps Code): ${e.message}")
+            warnLog("Failed to generate OAuth token (verify OAuth is enabled on Hub Device Grapher Graph in Apps Code): ${e.message}")
         }
     }
     if (!state.editorKey) {
@@ -518,5 +518,5 @@ Map childMainPage() {
     }
 }
 
-#include rcHubDeviceGraph.HubDeviceGraphingViewChartUI
-#include rcHubDeviceGraph.HubDeviceGraphingViewEditorUI
+#include rcHubDeviceGraph.HubDeviceGrapherViewChartUI
+#include rcHubDeviceGraph.HubDeviceGrapherViewEditorUI

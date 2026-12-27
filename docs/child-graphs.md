@@ -1,16 +1,16 @@
 [← Back to Overview](../README.md) · [Main Dashboard](main-page.md) · **Child Graphs & Dashboard Embedding** · [Configuration & Collection Settings](configuration.md)
 
-# Child Graphs & Dashboard Embedding — Hub Device Graphing
+# Child Graphs & Dashboard Embedding — Hub Device Grapher
 
-Each saved **Hub Device Graphing Graph** is an independent child app with its own layout, stream selection, colors, interactive Chart.js editor, standalone **Fullscreen** page, and `2x` HiDPI **SVG** endpoint. Changes you make inside a Graph auto-save immediately in the background—no manual save button required.
+Each saved **Hub Device Grapher Graph** is an independent child app with its own layout, stream selection, colors, interactive Chart.js editor, standalone **Fullscreen** page, and `2x` HiDPI **SVG** endpoint. Changes you make inside a Graph auto-save immediately in the background—no manual save button required.
 
-![Hub Device Graphing Child Graph Editor](images/child-graph-editor.png)
+![Hub Device Grapher Child Graph Editor](images/child-graph-editor.png)
 
 ---
 
 ## Navigation & Live Summary Badges
 
-- **UI2 Blue Back Arrow (`← Back to Hub Device Graphing`)**: Located in the top Hubitat app header next to the Graph's title, taking you straight back to the [Main Dashboard](main-page.md) in one click.
+- **UI2 Blue Back Arrow (`← Back to Hub Device Grapher`)**: Located in the top Hubitat app header next to the Graph's title, taking you straight back to the [Main Dashboard](main-page.md) in one click.
 - **5 Collapsible Accordions with Live `.rc-meta-pill` Badges**: All three top-level accordions (**Graph Settings**, **Preview**, and **Fullscreen and SVG Image URLs**) plus both nested sub-accordions inside **Graph Settings** (**General Settings** and **Visible Graphs and Display Order**) display live summary pills that update dynamically as you adjust settings:
   - **Graph Settings**: e.g., `Latest Month · 1h Avg · 6 / 24 graphs`
   - **General Settings**: e.g., `Latest Month · 1h Avg · Smooth: Off · Y-Axis: Adjusted · 2 Columns`
@@ -18,7 +18,7 @@ Each saved **Hub Device Graphing Graph** is an independent child app with its ow
   - **Preview**: e.g., `6 graphs · 2026-11-18 – 2026-12-17`
   - **Fullscreen and SVG Image URLs**: e.g., `4 URLs Ready · App #412`
 
-![Hub Device Graphing Child Graph Settings](images/child-graph-settings.png)
+![Hub Device Grapher Child Graph Settings](images/child-graph-settings.png)
 
 ---
 

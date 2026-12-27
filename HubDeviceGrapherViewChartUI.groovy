@@ -1,9 +1,9 @@
 library(
-    name: "HubDeviceGraphingViewChartUI",
+    name: "HubDeviceGrapherViewChartUI",
     namespace: "rcHubDeviceGraph",
     author: "Rasmus Christiansen",
     category: "Utility",
-    description: "Chart.js Dashboard Renderer, Fullscreen Standalone View, and Multi-Graph SVG Renderer for Hub Device Graphing Graph."
+    description: "Chart.js Dashboard Renderer, Fullscreen Standalone View, and Multi-Graph SVG Renderer for Hub Device Grapher Graph."
 )
 
 def renderCompactFullscreenEndpoint() {
@@ -882,7 +882,7 @@ try { self.chartInstances[k].destroy(); } catch (e) {}
 });
 self.chartInstances = {};
 var emptyMsg = (self.metricOptions && Object.keys(self.metricOptions).length === 0)
-? 'No devices or sensors configured yet in Hub Device Graphing.'
+? 'No devices or sensors configured yet in Hub Device Grapher.'
 : 'No graphs selected to display.';
 container.innerHTML = '<div class="surface-ground border-1 surface-border border-round-lg p-5 text-center text-600 text-sm">' + emptyMsg + '</div>';
 if (self._onInitialChartsPainted) self._onInitialChartsPainted();
@@ -1465,7 +1465,7 @@ String generateStandaloneHtml(Map savedConfigMap = null) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="same-origin">
-<title>Hub Device Graphing</title>
+<title>Hub Device Grapher</title>
 <link id="rcStandaloneThemeCss" rel="stylesheet" href="${themeCssHref}">
 <link rel="stylesheet" href="/ui2/css/vue-hub2.min.css">
 <link rel="stylesheet" href="/ui2/css/primevue.min.css">

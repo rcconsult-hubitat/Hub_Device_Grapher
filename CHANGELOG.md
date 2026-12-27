@@ -1,6 +1,16 @@
-# Changelog — Hub Device Graphing
+# Changelog — Hub Device Grapher
 
-All notable user-facing changes to **Hub Device Graphing** (`rcHubDeviceGraph`) are documented in this file.
+All notable user-facing changes to **Hub Device Grapher** (`rcHubDeviceGraph`) are documented in this file.
+
+## [1.3.3] - 2026-12-27
+
+### Added
+
+- **Hub Footprint, Memory & Storage and Troubleshooting & Data Preservation Guides**: Added detailed storage, RAM, CPU, flash-wear, HPM upgrade, and File Manager data-preservation documentation in `README.md`.
+
+### Changed
+
+- **Renamed to Hub Device Grapher**: Renamed **Hub Device Graphing** to **Hub Device Grapher** (aligning naming across the `Hub *er` suite) while preserving the `rcHubDeviceGraph` namespace, all HPM UUIDs, Child Graphs, OAuth dashboard shortlinks, and dedicated `rc_device_metrics_*` Hubitat File Manager archives seamlessly on upgrade.
 
 ## [1.3.2] - 2026-12-17
 

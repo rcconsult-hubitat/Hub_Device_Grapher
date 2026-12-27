@@ -1,9 +1,9 @@
 library(
-    name: "HubDeviceGraphingStorage",
+    name: "HubDeviceGrapherStorage",
     namespace: "rcHubDeviceGraph",
     author: "Rasmus Christiansen",
     category: "Utility",
-    description: "Hub File I/O, GZIP Rollover, Columnar Delta Encoding, and Retroactive Backfill for Hub Device Graphing."
+    description: "Hub File I/O, GZIP Rollover, Columnar Delta Encoding, and Retroactive Backfill for Hub Device Grapher."
 )
 
 String sanitizeFilenameForLog(def rawName) {

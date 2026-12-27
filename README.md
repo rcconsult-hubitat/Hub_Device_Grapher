@@ -1,8 +1,8 @@
-# Hub Device Graphing for Hubitat Elevation
+# Hub Device Grapher for Hubitat Elevation
 
-**Hub Device Graphing** (`rcHubDeviceGraph`) lets you monitor and track your **Hubitat Elevation** devices and sensors over months or years—directly on your hub with no external servers required. Build customizable interactive or crisp `2x` HiDPI SVG graphs across **25 device and sensor types**, and embed them into any dashboard using a simple shortlink or custom URL parameters.
+**Hub Device Grapher** (`rcHubDeviceGraph`) lets you monitor and track your **Hubitat Elevation** devices and sensors over months or years—directly on your hub with no external servers required. Build customizable interactive or crisp `2x` HiDPI SVG graphs across **25 device and sensor types**, and embed them into any dashboard using a simple shortlink or custom URL parameters.
 
-![Hub Device Graphing Main Dashboard](docs/images/main-page.png)
+![Hub Device Grapher Main Dashboard](docs/images/main-page.png)
 
 ---
 
@@ -19,9 +19,9 @@
 ## Key Features
 
 1. **Long-Term Device & Sensor State History Without Database Bloat**
-   To keep automations fast, Hubitat automatically trims device event history (often retaining only a small number of recent events per attribute). That makes comparing room temperatures across seasons, tracking battery discharge curves over months, auditing whole-home power/energy usage, or reviewing door/motion/switch/thermostat/valve activity over weeks impossible with native device history alone. Hub Device Graphing keeps up to **10 years (3,650 days)** of device history locally on your hub without bloating your hub database or slowing down backups.
+   To keep automations fast, Hubitat automatically trims device event history (often retaining only a small number of recent events per attribute). That makes comparing room temperatures across seasons, tracking battery discharge curves over months, auditing whole-home power/energy usage, or reviewing door/motion/switch/thermostat/valve activity over weeks impossible with native device history alone. Hub Device Grapher keeps up to **10 years (3,650 days)** of device history locally on your hub without bloating your hub database or slowing down backups.
 2. **Capturing Fast Spikes, Binary Transitions, *and* Steady Trends (Hybrid Collection)**
-   Pure interval polling misses short sub-minute spikes or brief door/motion openings, while pure event logging generates irregular timelines and heavy storage wear for chatty devices. Hub Device Graphing captures live state changes as they happen and records them onto a clean 1-minute timeline—preserving brief transitions while keeping multi-month charts fast and compact.
+   Pure interval polling misses short sub-minute spikes or brief door/motion openings, while pure event logging generates irregular timelines and heavy storage wear for chatty devices. Hub Device Grapher captures live state changes as they happen and records them onto a clean 1-minute timeline—preserving brief transitions while keeping multi-month charts fast and compact.
 3. **No External NAS, Raspberry Pi, or Cloud Required**
    Eliminates the need to set up and maintain InfluxDB, Grafana, Prometheus, MakerAPI exporters, or cloud logging services just to visualize your home's climate, energy, air quality, security sensors, switches, locks, and battery trends.
 4. **Instant Day-One Charts via Hubitat History Backfill**
@@ -84,7 +84,7 @@ Units are automatically resolved from each device's live state (with automatic `
 - Daily files older than your configured **Data Retention** window (default **365 days**, configurable from `1` to `3,650` days / 10 years) are automatically deleted.
 
 ### 3. Modular Architecture, O(N) Columnar Downsampling & Security
-- **Modular Apps & Libraries**: Split cleanly across 2 apps (`Hub Device Graphing` and `Hub Device Graphing Graph`) and 6 `#include` libraries (`ConfigUI`, `DashboardJS`, `DashboardUI`, `Storage`, `ViewChartUI`, `ViewEditorUI`) for fast compilation, automatic first-open install persistence, and prewarmed immutable CSS/JS asset bundles.
+- **Modular Apps & Libraries**: Split cleanly across 2 apps (`Hub Device Grapher` and `Hub Device Grapher Graph`) and 6 `#include` libraries (`ConfigUI`, `DashboardJS`, `DashboardUI`, `Storage`, `ViewChartUI`, `ViewEditorUI`) for fast compilation, automatic first-open install persistence, and prewarmed immutable CSS/JS asset bundles.
 - **Direct `O(N)` Columnar Downsampling & Visible-Stream Column Projection**: Multi-week and multi-month `/api/filesBatch` requests project only the **visible stream columns** requested by a Graph and run **direct `O(N)` columnar downsampling** (`5m`/`15m`/`60m`) straight across Columnar Delta v2 arrays without expanding unused device streams into row Maps. Combined with parallel initial batch prefetching, server RAM caches, immutable HTTP asset headers, a **browser IndexedDB day cache** (invalidated automatically via `dataRevision` on import, backfill, or clear), and progressive Chart.js canvas reuse, large device pools render quickly with minimal hub heap pressure.
 - **Parent & Child Graph Isolation**: Each saved Graph is a standalone child app with its own independent OAuth `access_token` and `editor_key`, interactive Chart.js editor/fullscreen endpoint, and `2x` HiDPI SVG export endpoint.
 - **Hardened Security, Reverse-Proxy Support & Log Hygiene**: Uses constant-time OAuth verification (`MessageDigest.isEqual`) with `403` `editor_key` privilege separation on mutating routes, origin/subpath-relative URL resolution for HTTPS and reverse proxies, Subresource Integrity (`SRI` SHA-384 hashes) on CDN scripts, `same-origin` referrer policy, CSV formula-injection escaping, strict regex validation, a 20 MB GZIP decompression guard, and automatic credential redaction in logs (with 30-minute debug log auto-shutoff).
@@ -106,18 +106,18 @@ Units are automatically resolved from each device's live state (with automatic `
 
 ### Via Hubitat Package Manager (Recommended)
 1. Open **Hubitat Package Manager (HPM)** on your hub.
-2. Search for **Hub Device Graphing** (via **Search by Keywords** or **Browse by Tags**), or select **Install** -> **From a URL** and paste:
+2. Search for **Hub Device Grapher** (via **Search by Keywords** or **Browse by Tags**), or select **Install** -> **From a URL** and paste:
    ```text
-   https://raw.githubusercontent.com/rcconsult-hubitat/Hub_Device_Graphing/main/packageManifest.json
+   https://raw.githubusercontent.com/rcconsult-hubitat/Hub_Device_Grapher/main/packageManifest.json
    ```
-3. Follow the prompts. HPM will install the **6 required libraries** plus both **Hub Device Graphing** and **Hub Device Graphing Graph**, and enable **OAuth** on both apps automatically.
-4. Go to **Apps** -> **Add User App** -> **Hub Device Graphing** (installs immediately on open), then open **[Configuration & Collection Settings](docs/configuration.md)** to select your devices and **[Child Graphs](docs/child-graphs.md)** to customize views and copy dashboard URLs.
+3. Follow the prompts. HPM will install the **6 required libraries** plus both **Hub Device Grapher** and **Hub Device Grapher Graph**, and enable **OAuth** on both apps automatically.
+4. Go to **Apps** -> **Add User App** -> **Hub Device Grapher** (installs immediately on open), then open **[Configuration & Collection Settings](docs/configuration.md)** to select your devices and **[Child Graphs](docs/child-graphs.md)** to customize views and copy dashboard URLs.
 
 ### Manual Installation
-1. In Hubitat **Developer Tools -> Libraries Code**, click **New Library** and save all **6 required libraries** first: `HubDeviceGraphingConfigUI.groovy`, `HubDeviceGraphingDashboardJS.groovy`, `HubDeviceGraphingDashboardUI.groovy`, `HubDeviceGraphingStorage.groovy`, `HubDeviceGraphingViewChartUI.groovy`, and `HubDeviceGraphingViewEditorUI.groovy`.
-2. In **Developer Tools -> Apps Code**, click **New App**, import or paste `Hub_Device_Graphing.groovy`, click **Save**, then click **OAuth** -> **Enable OAuth in App** -> **Update**.
-3. Click **New App** again, import or paste `Hub_Device_Graphing_Graph.groovy`, click **Save**, then click **OAuth** -> **Enable OAuth in App** -> **Update**.
-4. Go to **Apps** -> **Add User App** -> **Hub Device Graphing**.
+1. In Hubitat **Developer Tools -> Libraries Code**, click **New Library** and save all **6 required libraries** first: `HubDeviceGrapherConfigUI.groovy`, `HubDeviceGrapherDashboardJS.groovy`, `HubDeviceGrapherDashboardUI.groovy`, `HubDeviceGrapherStorage.groovy`, `HubDeviceGrapherViewChartUI.groovy`, and `HubDeviceGrapherViewEditorUI.groovy`.
+2. In **Developer Tools -> Apps Code**, click **New App**, import or paste `Hub_Device_Grapher.groovy`, click **Save**, then click **OAuth** -> **Enable OAuth in App** -> **Update**.
+3. Click **New App** again, import or paste `Hub_Device_Grapher_Graph.groovy`, click **Save**, then click **OAuth** -> **Enable OAuth in App** -> **Update**.
+4. Go to **Apps** -> **Add User App** -> **Hub Device Grapher**.
 
 ---
 

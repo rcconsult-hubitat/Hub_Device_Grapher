@@ -9,7 +9,7 @@ import java.util.zip.GZIPOutputStream
 @Field static ConcurrentHashMap<String, List<String>> WRITE_BUFFER = new ConcurrentHashMap<String, List<String>>()
 @Field static ConcurrentHashMap<String, Map> HYBRID_EVENT_WINDOW = new ConcurrentHashMap<String, Map>()
 @Field static ConcurrentHashMap<String, Map> BACKFILL_STATUS = new ConcurrentHashMap<String, Map>()
-@Field static final String STATIC_BUNDLE_VERSION = "s63"
+@Field static final String STATIC_BUNDLE_VERSION = "s64"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -69,7 +69,7 @@ import java.util.zip.GZIPOutputStream
 ]
 
 definition(
-  name: "Hub Device Graphing",
+  name: "Hub Device Grapher",
   namespace: "rcHubDeviceGraph",
   author: "Rasmus Christiansen",
   description: "Numeric & binary sensor monitor with Hybrid Event + 1m Collection, Dark/Light Theme Auto-Toggle, resilient Chart.js rendering, native File Manager GZIP rollover, hardened endpoints, native Hubitat UI2 styling, and Child Graph Sub-Apps.",
@@ -79,7 +79,7 @@ definition(
   singleInstance: true,
   installOnOpen: true,
   oauth: true,
-  version: "1.3.1"
+  version: "1.3.3"
 )
 
 preferences {
@@ -124,21 +124,21 @@ String sanitizeLogMessage(def rawMsg) {
 
 void debugLog(String msg) {
   if (isDebugEnabled()) {
-    log.debug("[Hub Device Graphing #${app.id}] ${sanitizeLogMessage(msg)}")
+    log.debug("[Hub Device Grapher #${app.id}] ${sanitizeLogMessage(msg)}")
   }
 }
 
 void warnLog(String msg) {
-  log.warn("[Hub Device Graphing #${app.id}] ${sanitizeLogMessage(msg)}")
+  log.warn("[Hub Device Grapher #${app.id}] ${sanitizeLogMessage(msg)}")
 }
 
 void errorLog(String msg) {
-  log.error("[Hub Device Graphing #${app.id}] ${sanitizeLogMessage(msg)}")
+  log.error("[Hub Device Grapher #${app.id}] ${sanitizeLogMessage(msg)}")
 }
 
 void logsOff() {
   app.updateSetting("enableDebug", [type: "bool", value: false])
-  log.info("[Hub Device Graphing #${app.id}] Debug logging automatically disabled after 30 minutes.")
+  log.info("[Hub Device Grapher #${app.id}] Debug logging automatically disabled after 30 minutes.")
 }
 
 Boolean isTokenMatch(String expectedToken, String providedToken) {
@@ -1375,7 +1375,7 @@ def handleApiSaveView() {
     int viewNum = (state.nextViewId as Integer)
     state.nextViewId = viewNum + 1
 
-    def childApp = addChildApp("rcHubDeviceGraph", "Hub Device Graphing Graph", "Graph #${viewNum}", [:])
+    def childApp = addChildApp("rcHubDeviceGraph", "Hub Device Grapher Graph", "Graph #${viewNum}", [:])
     Map viewConfig = childApp.saveViewConfigFromParent(reqData, viewNum)
     updateCachedChildViewEntry(childApp.id as Long, viewConfig)
 
@@ -1389,7 +1389,7 @@ def handleApiSaveView() {
     errorLog("handleApiSaveView exception: ${e.message}")
     return render(status: 400, contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
       success: false,
-      error: "Failed to create Graph. Please verify 'Hub Device Graphing Graph' is installed and OAuth-enabled in Apps Code."
+      error: "Failed to create Graph. Please verify 'Hub Device Grapher Graph' is installed and OAuth-enabled in Apps Code."
     ]))
   }
 }
@@ -1454,7 +1454,7 @@ def handleApiToggleEnabled() {
       subscribe(location, "systemStart", "handleSystemStart")
       HYBRID_EVENT_WINDOW.clear()
       state.lastSubscribedSig = "v2_handleDeviceEvent::false::"
-      log.info("[Hub Device Graphing #${app.id}] Data collection disabled (via UI).")
+      log.info("[Hub Device Grapher #${app.id}] Data collection disabled (via UI).")
     } else {
       unsubscribe()
       subscribe(location, "systemStart", "handleSystemStart")
@@ -1463,7 +1463,7 @@ def handleApiToggleEnabled() {
       schedule("0 * * ? * *", "takeMeasurement")
       schedule("0 2 0 * * ?", "nightlyGzipCleanup")
       runIn(1, "takeMeasurement")
-      log.info("[Hub Device Graphing #${app.id}] Data collection enabled (via UI).")
+      log.info("[Hub Device Grapher #${app.id}] Data collection enabled (via UI).")
     }
     return render(contentType: "application/json; charset=utf-8", data: groovy.json.JsonOutput.toJson([
       success    : true,
@@ -1782,7 +1782,7 @@ void takeMeasurement() {
   }
 }
 
-#include rcHubDeviceGraph.HubDeviceGraphingConfigUI
-#include rcHubDeviceGraph.HubDeviceGraphingDashboardJS
-#include rcHubDeviceGraph.HubDeviceGraphingDashboardUI
-#include rcHubDeviceGraph.HubDeviceGraphingStorage
+#include rcHubDeviceGraph.HubDeviceGrapherConfigUI
+#include rcHubDeviceGraph.HubDeviceGrapherDashboardJS
+#include rcHubDeviceGraph.HubDeviceGrapherDashboardUI
+#include rcHubDeviceGraph.HubDeviceGrapherStorage

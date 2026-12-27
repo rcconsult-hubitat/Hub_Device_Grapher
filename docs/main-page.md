@@ -1,10 +1,10 @@
 [← Back to Overview](../README.md) · **Main Dashboard** · [Child Graphs & Dashboard Embedding](child-graphs.md) · [Configuration & Collection Settings](configuration.md)
 
-# Main Dashboard — Hub Device Graphing
+# Main Dashboard — Hub Device Grapher
 
-The **Hub Device Graphing** main page gives you an immediate overview of active device collection, quick access to all of your saved Graphs, a live sortable table of current device readings and states, and built-in tools to backfill, export, import, or reset historical data.
+The **Hub Device Grapher** main page gives you an immediate overview of active device collection, quick access to all of your saved Graphs, a live sortable table of current device readings and states, and built-in tools to backfill, export, import, or reset historical data.
 
-![Hub Device Graphing Main Dashboard](images/main-page.png)
+![Hub Device Grapher Main Dashboard](images/main-page.png)
 
 ---
 
@@ -29,7 +29,7 @@ Three summary cards and a live status bar summarize collection health and flash 
    - **One-Click Pause / Resume (Pulse Icon)**: Click the circular **pulse icon** on the left side of the card to pause or resume background device subscriptions and 1-minute snapshots immediately—without opening settings or losing any historical files. Green indicates active collection; red indicates paused collection.
    - **Configure Button**: Opens [Configuration & Collection Settings](configuration.md) directly from the card.
 2. **Graphs**
-   - Displays the total number of saved **Hub Device Graphing Graph** child apps configured for previews, interactive fullscreen views, and dashboard SVG embeds.
+   - Displays the total number of saved **Hub Device Grapher Graph** child apps configured for previews, interactive fullscreen views, and dashboard SVG embeds.
 3. **Days Recorded**
    - Shows how many calendar days of history are currently available and the exact count of `rc_device_metrics_*` daily log files stored on your hub.
 
