@@ -18,7 +18,7 @@ Explore detailed visual walkthroughs of every screen, control, and dashboard emb
 
 ---
 
-## What User Needs It Solves
+## Key Features
 
 1. **Long-Term Device & Sensor State History Without Database Bloat**
    To keep automations fast, Hubitat automatically trims device event history (often retaining only a small number of recent events per attribute). That makes comparing room temperatures across seasons, tracking battery discharge curves over months, auditing whole-home power/energy usage, or reviewing door/motion/switch/thermostat/valve activity over weeks impossible with native device history alone. Hub Device Graphing keeps up to **10 years (3,650 days)** of device history locally on your hub without bloating your hub database or slowing down backups.
