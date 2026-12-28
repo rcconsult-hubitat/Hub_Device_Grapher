@@ -90,14 +90,14 @@ String getConfigPageCssBlock() {
 .mdl-cell:empty,.mdl-card:empty{display:none !important;margin:0 !important;padding:0 !important;height:0 !important;border:none !important}
 .rc-header-section-wrapper,.mdl-card:has(.rc-config-section-card),.mdl-card:has(.rc-header-card),.form-horizontal{background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;margin:0 !important;min-height:unset !important;height:auto !important;width:100% !important;max-width:100% !important;display:block !important;box-sizing:border-box !important;overflow:visible !important}
 .rc-config-section-card{padding:0 !important;margin:0 0 1rem 0 !important;width:100% !important;max-width:100% !important;box-sizing:border-box !important;overflow:visible !important;display:block !important;background:var(--bg-primary) !important;font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif) !important;font-size:1rem !important;color:var(--text-primary) !important}
-details.rc-config-section-card>summary{padding:1.25rem !important;font-size:1.25rem !important;font-weight:700 !important;color:var(--text-primary) !important;display:flex !important;align-items:center !important;justify-content:space-between !important;gap:0.75rem !important;cursor:pointer !important;user-select:none !important;list-style:none !important}
+details.rc-config-section-card>summary{padding:1.25rem !important;font-size:1.25rem !important;font-weight:700 !important;color:var(--text-primary) !important;display:flex !important;flex-wrap:wrap !important;align-items:center !important;justify-content:space-between !important;gap:0.75rem !important;cursor:pointer !important;user-select:none !important;list-style:none !important}
 details.rc-config-section-card>summary::-webkit-details-marker,details.rc-config-section-card>summary::marker{display:none !important;content:"" !important}
 details.rc-config-section-card[open]>summary{border-bottom:1px solid var(--surface-border,var(--border-color)) !important;padding-bottom:1rem !important}
 details.rc-config-section-card[open]>summary .hubitat-accordion-icon{transform:rotate(180deg)}
 .rc-cfg-accordion-body{padding:1.25rem !important;display:flex !important;flex-direction:column !important;gap:1.25rem !important;width:100% !important;box-sizing:border-box !important}
 .rc-cfg-accordion-body .mdl-card__supporting-text{display:flex !important;flex-direction:column !important;gap:1.25rem !important;width:100% !important;box-sizing:border-box !important}
 .rc-cfg-native-heading-hidden{display:none !important;height:0 !important;margin:0 !important;padding:0 !important}
-.rc-cfg-acc-badge{max-width:100% !important;white-space:normal !important;text-align:center !important}
+.rc-cfg-acc-badge{max-width:100% !important;white-space:normal !important;text-align:center !important;height:auto !important;border-radius:0.75rem !important}
 .rc-config-section-card .mdl-grid{display:flex !important;flex-direction:column !important;gap:1.25rem !important;position:relative !important;margin:0 !important;padding:0 !important;width:100% !important;max-width:100% !important;box-sizing:border-box !important;overflow:visible !important}
 .rc-config-section-card .mdl-grid:not(:has(.mdl-cell:not(.capability):not(.native-config-hidden)):not(:has(.rc-cfg-native-heading-hidden))){display:none !important;margin:0 !important;padding:0 !important;height:0 !important}
 .rc-config-section-card .mdl-grid>.form-group:not(:has(.mdl-cell)):not(:has(input:not([type="hidden"]))){position:absolute !important;width:0 !important;height:0 !important;margin:0 !important;padding:0 !important;overflow:hidden !important;pointer-events:none !important}
@@ -108,7 +108,7 @@ div.capability,.mdl-cell.capability,.rc-config-section-card :is(div.capability,.
 .rc-config-section-card :is(.form-group,.mdl-textfield,.mdl-selectfield,.input-field,.he-input-wrapper,.SumoSelect){margin:0 !important;padding:0 !important;width:100% !important;max-width:100% !important;display:block !important;position:relative !important;box-sizing:border-box !important}
 .rc-config-section-card :is(.mdl-textfield:after,.mdl-textfield:before,.mdl-selectfield:after,.mdl-selectfield:before,.mdl-textfield__label:after,.mdl-selectfield__icon,.mdl-selectfield>i,.mdl-textfield i.mdl-icon-toggle__label,.SumoSelect:has(>select:not([multiple]))>.CaptionCont,.SumoSelect:has(>select:not([multiple]))>.optWrapper,.select-wrapper span.caret,.req-ind,.required-indicator){display:none !important;content:none !important}
 .rc-config-section-card :is(.control-label,label.mdl-textfield__label,label.mdl-selectfield__label,.rc-poll-interval-label,.mdl-cell>label,.form-group>label,.mdl-textfield>label):not(.mdl-switch):not(.mdl-checkbox):not(.rc-pv-switch-label){font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif) !important;font-size:1rem !important;font-weight:600 !important;color:var(--text-primary) !important;margin:0 0 0.375rem 0 !important;padding:0 0 0 0.25rem !important;display:flex !important;align-items:center !important;position:static !important;top:auto !important;left:auto !important;transform:none !important;pointer-events:auto !important;width:100% !important;line-height:1.4 !important}
-.rc-config-section-card .p-dropdown.w-full{max-width:380px !important;height:2.75rem !important;min-height:2.75rem !important}
+.rc-config-section-card .p-dropdown.w-full{max-width:min(620px, 100%) !important;height:2.75rem !important;min-height:2.75rem !important}
 .rc-config-section-card .p-dropdown.w-full .p-dropdown-label{padding:0 0.25rem 0 1rem !important;font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif) !important;font-size:1rem !important}
 .rc-config-section-card input[type="number"],.rc-config-section-card input[type="text"]:not(.rc-device-search-input),.rc-config-section-card input[type="password"]{font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif) !important;font-size:1rem !important;height:2.75rem !important;min-height:2.75rem !important;padding:0.5rem 1rem !important;border-radius:1.5rem !important;border:1px solid var(--surface-border,var(--border-color)) !important;background:var(--bg-primary) !important;color:var(--text-primary) !important;width:100% !important;max-width:380px !important;box-sizing:border-box !important;-moz-appearance:textfield !important;appearance:textfield !important}
 .rc-config-section-card input[type="number"]::-webkit-outer-spin-button,.rc-config-section-card input[type="number"]::-webkit-inner-spin-button{-webkit-appearance:none !important;margin:0 !important;display:none !important}
@@ -118,7 +118,7 @@ div.capability,.mdl-cell.capability,.rc-config-section-card :is(div.capability,.
 .rc-device-picker-summary span{overflow:hidden;text-overflow:ellipsis}
 .rc-device-picker-summary i{font-size:0.875rem;flex-shrink:0}
 .rc-device-picker-toolbar-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:0.5rem;flex:1 1 auto;min-width:0;margin-left:auto}
-.rc-device-picker-toolbar-actions .p-dropdown.rc-pv-dropdown-compact{height:2.4rem !important;min-height:2.4rem !important;width:auto !important;min-width:160px !important;max-width:260px !important;flex:0 0 auto !important;flex-shrink:0}
+.rc-device-picker-toolbar-actions .p-dropdown.rc-pv-dropdown-compact{height:2.4rem !important;min-height:2.4rem !important;width:auto !important;min-width:160px !important;max-width:min(380px, 100%) !important;flex:0 0 auto !important;flex-shrink:0}
 .rc-device-picker-toolbar-actions .p-dropdown.rc-pv-dropdown-compact .p-dropdown-label{width:auto !important;flex:1 1 auto !important;padding:0 0.25rem 0 0.875rem !important;font-size:1rem !important;line-height:1.25 !important;color:var(--text-color,var(--text-primary)) !important}
 .rc-device-picker-toolbar-actions .p-dropdown.rc-pv-dropdown-compact .p-dropdown-trigger{width:2rem !important}
 .rc-device-search-wrap{position:relative;display:inline-flex;align-items:center;min-width:120px;max-width:260px;flex:1 1 180px}
@@ -138,7 +138,7 @@ details.rc-device-cat-card>.rc-device-cat-summary:hover{background:var(--surface
 .rc-device-cat-titles{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
 .rc-device-cat-title{font-size:1rem;font-weight:600;color:var(--text-color,var(--text-primary));line-height:1.35}
 .rc-device-cat-right{display:flex;align-items:center;gap:0.5rem;flex-shrink:0}
-.rc-device-cat-right .rc-meta-pill{max-width:100%;white-space:normal;text-align:center}
+.rc-device-cat-right .rc-meta-pill{max-width:100%;white-space:normal;text-align:center;height:auto;border-radius:0.75rem}
 .rc-device-badge-zero{color:var(--text-color-secondary,var(--text-secondary))}
 .rc-device-cat-chevron{width:1rem;text-align:center;font-size:0.875rem;color:var(--text-color-secondary,var(--text-secondary));flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;transition:transform 0.18s ease}
 details.rc-device-cat-card[open]>.rc-device-cat-summary .rc-device-cat-chevron{transform:rotate(180deg)}
@@ -153,7 +153,7 @@ details.rc-device-cat-card[open]>.rc-device-cat-summary .rc-device-cat-chevron{t
 .rc-picker-item-left{display:flex;align-items:center;gap:0.75rem;flex:1 1 auto;min-width:0}
 .rc-picker-item-left .p-inputswitch{margin-right:0.25rem;flex-shrink:0}
 .rc-device-dev-name{font-size:1rem;font-weight:400;color:var(--text-color,var(--text-primary));line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1 1 auto;min-width:0}
-.rc-device-dev-meta{display:flex;align-items:center;justify-content:flex-end;gap:0.5rem;margin-left:auto;flex-shrink:0}
+.rc-device-dev-meta{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:100%;gap:0.5rem;margin-left:auto;flex-shrink:0}
 @media (max-width:720px){.rc-device-dev-tile{flex-wrap:wrap}.rc-picker-item-left{flex:1 1 200px}}
 .rc-device-no-match{padding:1rem;text-align:center;font-size:0.875rem;color:var(--text-color-secondary,var(--text-secondary));border:1px solid var(--surface-border,var(--border-color));border-radius:var(--border-radius,0.5rem);background:var(--surface-ground,rgba(128,128,128,0.06))}
 .rc-device-probing-box{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;width:100%;min-height:155px;padding:1rem 1rem 1.5rem 1rem;gap:1rem;box-sizing:border-box}

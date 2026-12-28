@@ -892,6 +892,8 @@ var colsCount = self.sanitizeCols ? self.sanitizeCols(self.layoutCols || self.cu
 var isGrid = (colsCount > 1);
 var colsChanged = (self._lastRenderedCols !== undefined && self._lastRenderedCols !== colsCount);
 self._lastRenderedCols = colsCount;
+container.setAttribute('data-cols', String(colsCount));
+container.classList.toggle('rc-dense-cols', colsCount >= 5);
 if (isGrid) {
 container.style.display = 'grid';
 container.style.gridTemplateColumns = 'repeat(' + colsCount + ', minmax(0, 1fr))';
@@ -1448,7 +1450,7 @@ String generateStandaloneHtml(Map savedConfigMap = null) {
         collectionDisabled: collectionDisabled
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s63").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s65").toString()
     String mountFn = "_rcMountDeviceStandalone_${CHILD_STATIC_VERSION}"
     String relCssUrl = "/apps/api/${childIdStr}/api/asset?k=child_css&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
     String relJsUrl = "/apps/api/${childIdStr}/api/asset?k=standalone_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
@@ -1483,7 +1485,7 @@ ${getSharedChartPreloadLinks(includeZoom)}
         sb.append(getSubAppCssBlock())
         sb.append("</style>")
     }
-    sb.append(stripLibraryMarkers("""<style>html{font-size:14px}body{background-color:var(--surface-ground,#f4f6f9);color:var(--text-color,#212529);padding:1rem;margin:0;font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif);transition:background-color 0.2s ease,color 0.2s ease}.chart-card{background:var(--surface-card,#ffffff);border-radius:var(--border-radius,0.5rem);padding:1rem;border:1px solid var(--surface-border,#dee2e6);min-width:0;box-sizing:border-box}</style>
+    sb.append(stripLibraryMarkers("""<style>html{font-size:14px}body{background-color:var(--surface-ground,#f4f6f9);color:var(--text-color,#212529);padding:1rem;margin:0;font-family:var(--font-family,Roboto,Helvetica,Arial,sans-serif);transition:background-color 0.2s ease,color 0.2s ease}.chart-card{background:var(--surface-card,#ffffff);border-radius:var(--border-radius,0.5rem);padding:1rem;border:1px solid var(--surface-border,#dee2e6);min-width:0;box-sizing:border-box}.rc-dense-cols .rc-chart-badges .rc-meta-pill{white-space:normal;word-break:break-word;flex-wrap:wrap;height:auto;border-radius:0.75rem;text-align:center}</style>
 </head>
 <body>
 <div class="w-full p-0" id="chartsContainer"></div>"""))
@@ -1780,7 +1782,7 @@ String generateSvgHtml(Map savedConfigMap = null) {
         collectionDisabled: collectionDisabled
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s63").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s65").toString()
     String mountFn = "_rcMountDeviceSvg_${CHILD_STATIC_VERSION}"
     String relJsUrl = "/apps/api/${childIdStr}/api/asset?k=svg_js&v=${CHILD_STATIC_VERSION}_${parentStaticVer}&access_token=${tokenEnc}"
 

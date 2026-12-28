@@ -95,7 +95,7 @@ Units are automatically resolved from each device's live state (with automatic `
 
 | Resource | Footprint & Bounds |
 | :--- | :--- |
-| **Code & HPM Bundle Size** | `2` Apps (Parent + Child Graph) + `6` `#include` Libraries — **`567 KB`** Groovy source (`8,949` lines; **`~114 KB`** compressed HPM library `.zip`) |
+| **Code & HPM Bundle Size** | `2` Apps (Parent + Child Graph) + `6` `#include` Libraries — **`569 KB`** Groovy source (`8,979` lines; **`~115 KB`** compressed HPM library `.zip`) |
 | **File Manager Disk Storage** | **`~5–25 KB/week` (`~0.3–1.3 MB/year`)** for `20–50` active sensors across daily GZIP Columnar Delta v2 archives (`rc_device_metrics_YYYY-MM-DD.json.gz`; today's live append file `rc_device_metrics_YYYY-MM-DD.json` compresses nightly at `00:02`), with `365`-day default retention (`1–3,650` days configurable) and a `20 MB` GZIP decompression guard |
 | **App `state` & Steady-State RAM** | **`~8–20 KB`** Parent `state` + **`~3–6 KB`** per Child Graph `state` (zero time-series points stored in Hubitat's H2 app database). *Platform compile note:* HPM install/update expands committed JVM memory (`freeOSMemory`) by `~18–28 MB` during `groovyc` compilation |
 | **Background CPU & Flash Wear** | Event-driven + Hybrid `1m` active-device grid with **`5-minute` (`5`-sample) RAM write batching** (`1` flash flush per `5` min instead of per event) |

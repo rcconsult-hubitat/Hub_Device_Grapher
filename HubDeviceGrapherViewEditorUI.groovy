@@ -162,6 +162,7 @@ font-size: 1rem !important;
 }
 .rc-date-range-inline {
 display: flex;
+flex-wrap: wrap;
 align-items: center;
 gap: 0.5rem;
 margin-top: 0.5rem;
@@ -170,9 +171,11 @@ background-color: var(--surface-card, var(--bg-primary));
 border: 1px solid var(--surface-border, var(--border-color));
 border-radius: var(--border-radius, 0.5rem);
 }
+#customDateRangeGroup.rc-date-range-inline .p-dropdown.rc-pv-dropdown-compact,
 .rc-date-range-inline .p-dropdown {
-flex: 1 1 0;
-min-width: 0;
+min-width: 130px !important;
+max-width: none !important;
+flex: 1 1 130px !important;
 }
 #chartsLoadingSpinner {
 display: flex;
@@ -218,14 +221,14 @@ background-color: var(--surface-hover, rgba(0, 0, 0, 0.03));
 }
 .metric-item-row.dragging { opacity: 0.45; border: 1px dashed var(--primary-color, #3f51b5); }
 .metric-item-row.drag-over { border-top: 2px solid var(--primary-color, #3f51b5); }
-.metric-item-left { display: flex; align-items: center; gap: 0.75rem; flex: 0 1 auto; min-width: 0; }
+.metric-item-left { display: flex; align-items: center; gap: 0.75rem; flex: 1 1 280px; min-width: 0; }
 .metric-item-row .p-inputswitch { margin-right: 0.25rem; flex-shrink: 0; }
-.metric-item-right { display: flex; align-items: center; justify-content: flex-end; gap: 0.5rem; margin-left: auto; flex-shrink: 0; }
+.metric-item-right { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; max-width: 100%; gap: 0.5rem; margin-left: auto; flex-shrink: 0; }
 input.p-inputtext.metric-title-input, .metric-title-input {
-width: 230px !important;
-max-width: 250px !important;
-min-width: 120px !important;
-flex: 0 1 230px !important;
+width: 100% !important;
+max-width: 640px !important;
+min-width: 180px !important;
+flex: 1 1 auto !important;
 height: 2.4rem !important;
 min-height: 2.4rem !important;
 padding: 0.375rem 0.875rem !important;
@@ -252,7 +255,7 @@ height: 2.4rem !important;
 min-height: 2.4rem !important;
 width: auto !important;
 min-width: 160px !important;
-max-width: 260px !important;
+max-width: min(380px, 100%) !important;
 flex: 0 0 auto !important;
 flex-shrink: 0;
 }
@@ -271,10 +274,11 @@ width: 2rem !important;
 position: relative;
 display: inline-flex;
 align-items: center;
-min-width: 120px;
-max-width: 300px;
-flex: 1 1 180px;
+min-width: 256px;
+max-width: 340px;
+flex: 1 1 260px;
 }
+.rc-metric-search-wrap input:placeholder-shown { padding-right: 0.75rem !important; }
 @media (max-width: 920px) {
 .rc-metric-filter-bar { flex-wrap: wrap; }
 .rc-metric-search-wrap { max-width: 100%; }
@@ -325,9 +329,9 @@ width: auto !important;
 min-width: 0 !important;
 margin-left: auto;
 }
-@media (max-width: 980px) {
+@media (max-width: 1200px) {
 .metric-item-row { flex-wrap: wrap; }
-.metric-item-left { flex: 1 1 220px; }
+.metric-item-left { flex: 1 1 280px; }
 input.p-inputtext.metric-title-input, .metric-title-input { flex: 1 1 180px !important; max-width: 100% !important; }
 }
 input.metric-color-input {
@@ -415,8 +419,11 @@ font-weight: 600 !important;
 font-size: 1rem !important;
 color: var(--text-color, #212529) !important;
 }
-.rc-chart-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem; }
-.rc-chart-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-left: auto; }
+.rc-chart-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; flex-wrap: wrap; gap: 0.5rem; min-width: 0; max-width: 100%; }
+.rc-chart-badges { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-left: auto; min-width: 0; max-width: 100%; }
+.rc-chart-badges .rc-meta-pill { max-width: 100%; }
+.rc-dense-cols .rc-chart-badges .rc-meta-pill { white-space: normal; word-break: break-word; flex-wrap: wrap; height: auto; border-radius: 0.75rem; text-align: center; }
+@media (max-width: 640px) { .rc-chart-badges .rc-meta-pill { white-space: normal; word-break: break-word; flex-wrap: wrap; height: auto; border-radius: 0.75rem; text-align: center; } }
 .rc-chart-canvas-wrap { position: relative; height: 260px; max-height: 260px; width: 100%; }
 .rc-smoothing-help-popup { width: 400px !important; max-width: calc(100vw - 24px) !important; }
         """)
@@ -652,7 +659,7 @@ String renderSubAppPageHtml(Long childId, String childToken, Map cfg) {
         rememberChildAccordions: rememberChildAccordions
     ])
 
-    String parentStaticVer = (boot.staticVersion ?: "s62").toString()
+    String parentStaticVer = (boot.staticVersion ?: "s65").toString()
     String mountFn = "_rcMountDeviceChildEditor_${CHILD_STATIC_VERSION}"
 
     StringBuilder sb = new StringBuilder(10240)

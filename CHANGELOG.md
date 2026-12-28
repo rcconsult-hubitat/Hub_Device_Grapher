@@ -2,6 +2,18 @@
 
 All notable user-facing changes to **Hub Device Grapher** (`rcHubDeviceGraph`) are documented in this file.
 
+## [1.3.4] - 2026-12-28
+
+### Changed
+
+- Made custom metric title inputs inside **Child Graph -> Visible Graphs and Display Order** expand fluidly across available row width (`min-width: 14rem`) so long device and capability labels remain readable without clipping.
+- Updated the 3-column summary KPI grid (`lg:col-4`) and PrimeVue dropdown triggers for clean text fit across `1280px` laptop and desktop screens.
+
+### Fixed
+
+- Uploading or importing historical CSV/JSON metric records for the current calendar day now increments `dataRevision` immediately so browser IndexedDB caches refresh without requiring a manual cache clear.
+- Keyed Child Graph in-memory static bundle caches by both Child and Parent bundle versions for seamless rolling HPM upgrades.
+
 ## [1.3.3] - 2026-12-27
 
 ### Added

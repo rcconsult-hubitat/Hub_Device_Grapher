@@ -223,7 +223,7 @@ List<String> getActualHubFiles(Boolean forceRefresh = false) {
       return fileNames
     }
   } catch (Exception e) {
-    debugLog("getActualHubFiles query skipped: ${e.message}")
+    warnLog("getActualHubFiles query skipped: ${e.message}")
   }
   if (state.cachedHubFiles instanceof List && !((List) state.cachedHubFiles).isEmpty()) {
     List<String> restored = ((List) state.cachedHubFiles).collect { it?.toString() }.findAll { isMetricFilename(it) }
@@ -794,6 +794,7 @@ def handleApiUploadMetricFile() {
         bumpDataRevision()
       } else if (ok) {
         evictHistoricalDayCache(dateStr)
+        bumpDataRevision()
       }
       debugLog("Uploaded ${records.size()} sensor record(s) into ${fName} (saved: ${ok}).")
     }

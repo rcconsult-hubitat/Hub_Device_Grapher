@@ -9,7 +9,7 @@ import java.util.zip.GZIPOutputStream
 @Field static ConcurrentHashMap<String, List<String>> WRITE_BUFFER = new ConcurrentHashMap<String, List<String>>()
 @Field static ConcurrentHashMap<String, Map> HYBRID_EVENT_WINDOW = new ConcurrentHashMap<String, Map>()
 @Field static ConcurrentHashMap<String, Map> BACKFILL_STATUS = new ConcurrentHashMap<String, Map>()
-@Field static final String STATIC_BUNDLE_VERSION = "s64"
+@Field static final String STATIC_BUNDLE_VERSION = "s65"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -79,7 +79,7 @@ definition(
   singleInstance: true,
   installOnOpen: true,
   oauth: true,
-  version: "1.3.3"
+  version: "1.3.4"
 )
 
 preferences {
@@ -847,8 +847,13 @@ String getCombinedParentCssBlock() {
   }
 }
 
+String getParentStaticBundleVersion() {
+  return STATIC_BUNDLE_VERSION
+}
+
 Map getChildSharedJsBlocks() {
   return [
+    staticVersion: STATIC_BUNDLE_VERSION,
     jsPrelude    : getSharedJsPrelude(),
     dataAndLiveJs: getSharedDataAndLiveJs()
   ]
@@ -1077,7 +1082,7 @@ void ensureDeviceSubscriptionsSynced(Map<String, String> prebuiltOptions = null)
       state.lastSubscribedSig = currentSubSig
       debugLog("Synchronized device event subscriptions (${opts.size()} active stream(s)).")
     } catch (Exception eSub) {
-      debugLog("ensureDeviceSubscriptionsSynced error: ${eSub.message}")
+      warnLog("ensureDeviceSubscriptionsSynced error: ${eSub.message}")
     }
   }
 }

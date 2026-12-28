@@ -4,7 +4,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.Pattern
 
 @Field static ConcurrentHashMap<String, String> CHILD_STATIC_CACHE = new ConcurrentHashMap<String, String>()
-@Field static final String CHILD_STATIC_VERSION = "s45"
+@Field static final String CHILD_STATIC_VERSION = "s48"
 @Field static final Pattern LIB_MARKER_PATTERN = ~/ \/\/ library marker [A-Za-z0-9_.:-]+, line \d+/
 @Field static final Pattern LINE_EDGE_WS_PATTERN = ~/(?m)^[ \t]+|[ \t]+$/
 @Field static final Pattern BLANK_LINES_PATTERN = ~/\r?\n(?:\r?\n)+/
@@ -26,7 +26,7 @@ definition(
     iconX2Url: "",
     installOnOpen: true,
     oauth: true,
-    version: "1.3.3"
+    version: "1.3.4"
 )
 
 preferences {
@@ -55,8 +55,22 @@ String compactStaticAsset(String raw) {
     return s.trim()
 }
 
+String resolveParentStaticVersion() {
+    try {
+        String v = parent?.getParentStaticBundleVersion()?.toString()?.trim()
+        if (v) return v
+    } catch (Exception ignored) {}
+    try {
+        Map blocks = parent?.getChildSharedJsBlocks()
+        String bv = blocks?.staticVersion?.toString()?.trim()
+        if (bv) return bv
+    } catch (Exception ignored) {}
+    return "s65"
+}
+
 String getCachedChildStaticString(String cacheKey, Closure<String> generator) {
-    String versionedKey = "${cacheKey}_${CHILD_STATIC_VERSION}"
+    String parentStaticVer = resolveParentStaticVersion()
+    String versionedKey = "${cacheKey}_${CHILD_STATIC_VERSION}_${parentStaticVer}"
     String cached = CHILD_STATIC_CACHE.get(versionedKey)
     if (cached != null) {
         return cached
